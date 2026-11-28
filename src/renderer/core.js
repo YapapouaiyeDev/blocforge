@@ -907,7 +907,16 @@ async function boot() {
   });
   bf.on.update(onUpdateStatus);
   bf.update.status().then((st) => (state.update = st)).catch(() => {});
-  bf.app.info().then((i) => (state.appVersion = i.version)).catch(() => {});
+  bf.app.info().then((i) => {
+    state.appVersion = i.version;
+    // Une fois par version : confirme que la mise à jour s'est bien installée.
+    let last = null;
+    try {
+      last = localStorage.getItem("bf.lastVersion");
+      localStorage.setItem("bf.lastVersion", i.version);
+    } catch {}
+    if (last !== i.version) toast(last ? `BlocForge a été mis à jour : ${last} → ${i.version}.` : `BlocForge est en version ${i.version}.`, "success", 8000);
+  }).catch(() => {});
   bf.on.focusPane(async (ev) => {
     await openProject(ev.project);
     const ps = state.P.get(ev.project);
