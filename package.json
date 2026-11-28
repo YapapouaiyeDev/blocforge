@@ -1,7 +1,7 @@
 {
   "name": "blocforge",
   "productName": "BlocForge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Créer des jeux Roblox avec ton agent IA — gratuit et open source.",
   "main": "src/main/main.js",
   "license": "MIT",
