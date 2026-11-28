@@ -8,7 +8,7 @@
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win --x64 --publish never",
-    "release": "electron-builder --win --x64 --publish always",
+    "release": "node scripts/release.js",
     "dist:mac": "electron-builder --mac --arm64 --publish never"
   },
   "devDependencies": {

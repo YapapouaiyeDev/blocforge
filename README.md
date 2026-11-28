@@ -45,14 +45,16 @@ L'app installée vérifie ce repo au démarrage puis toutes les 4 heures, télé
 arrière-plan et l'installe à la fermeture (ou tout de suite avec **Redémarrer maintenant**).
 
 1. Augmente `version` dans `package.json` (ex. `0.1.0` → `0.1.1`).
-2. Publie :
+2. Publie, depuis le dossier `blocforge` (celui qui contient `package.json`) :
 
 ```powershell
-$env:GH_TOKEN = gh auth token; npm run release
+npm run release
 ```
 
-`npm run release` construit l'installateur et crée la release `v<version>` avec `BlocForge-Setup-<version>.exe`,
-son `.blockmap` et `latest.yml` (le fichier que lit l'app pour savoir s'il y a une mise à jour).
+`npm run release` ([scripts/release.js](scripts/release.js)) construit l'installateur et crée la release `v<version>`
+avec `BlocForge-Setup-<version>.exe`, son `.blockmap` et `latest.yml` (le fichier que lit l'app pour savoir s'il y a
+une mise à jour), puis pose le tag `v<version>` sur le repo du code. Il refuse de publier une version qui existe déjà.
+`npm run release -- --dry` construit sans rien publier. Il faut être connecté avec `gh auth login`.
 
 ## Structure
 
