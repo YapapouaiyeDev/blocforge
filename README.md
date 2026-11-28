@@ -1,0 +1,78 @@
+# BlocForge
+
+Application de bureau **gratuite et open source** pour créer des jeux Roblox avec tes agents IA
+(Claude Code, Antigravity, Codex, OpenCode…). Tu utilises tes propres abonnements : BlocForge ne revend rien,
+et tout reste sur ton ordinateur.
+
+## Fonctionnalités
+
+| | |
+|---|---|
+| **Onglets de jeux** | Plusieurs jeux ouverts en même temps, chacun avec ses agents. Le nombre d'agents actifs est affiché sur l'onglet. |
+| **Agents en grille** | Les vraies CLIs (Claude Code, Antigravity, Codex, OpenCode, Grok, Qwen, PowerShell) tournent dans des terminaux intégrés. Nombre d'agents illimité ; on peut les déplacer en les glissant, les agrandir, zoomer le texte et les répartir en **sessions** (onglets). |
+| **Pause / Reprendre** | Met en pause tous les agents d'un jeu ; les conversations Claude Code reprennent là où elles s'étaient arrêtées (aussi après un redémarrage de l'app). |
+| **Titres et notifications** | Le titre d'un panneau reprend la tâche en cours. Une notification Windows prévient quand un agent a fini ou a besoin de toi (hooks Claude Code). |
+| **Projet prêt à l'emploi** | Template roblox-ts : sauvegarde DataStore avec verrou de session, achats Robux idempotents, Game Passes, notifications, console admin **F2**, kit d'UI. Le compilateur TypeScript bloque le code faux avant qu'il n'arrive dans Studio. |
+| **Roblox Studio** | MCP officiel de Studio branché automatiquement. Sync en direct `rbxtsc -w` + Rojo depuis la pastille *Studio*. |
+| **Versions & releases** | Une sauvegarde git après chaque tâche d'agent. Releases pour marquer les mises à jour publiées, retour à une release pour corriger un bug urgent, puis retour au présent. |
+| **Carte du jeu** | Vue radiale des systèmes (déduite du code, ou tenue par les agents dans `.blocforge/map.json`). |
+| **Assets** | Galerie des images, sons, musiques, modèles 3D et animations du jeu (`assets/`), avec l'ID Roblox une fois l'asset envoyé. |
+| **Bibliothèque** | Assets partagés entre tous tes jeux (`_Bibliotheque/`), consultables par les agents. |
+| **Notes** | Notes Markdown du jeu (`notes/`), lues et écrites aussi par les agents. |
+| **Mon jeu** | Aperçu et services lancés par un agent : analytics, miniatures, wiki, revue de publication. |
+| **Palette** | `Ctrl K` pour retrouver un jeu ou une action. |
+
+## Lancer
+
+```powershell
+npm install
+npm start
+```
+
+Prérequis : Node.js, Git, Roblox Studio, Rojo (installable depuis l'app si Rust/cargo est présent) et au moins un agent IA.
+
+## Créer un installateur
+
+```powershell
+npm run dist
+```
+
+## Publier une mise à jour
+
+Le code est dans le repo privé `YapapouaiyeDev/blocforge`. Les installateurs sont publiés dans les releases
+du repo public `YapapouaiyeDev/blocforge-releases` (il ne contient que les installateurs, pas le code).
+L'app installée vérifie ce repo au démarrage puis toutes les 4 heures, télécharge la nouvelle version en
+arrière-plan et l'installe à la fermeture (ou tout de suite avec **Redémarrer maintenant**).
+
+1. Augmente `version` dans `package.json` (ex. `0.1.0` → `0.1.1`).
+2. Publie :
+
+```powershell
+$env:GH_TOKEN = gh auth token; npm run release
+```
+
+`npm run release` construit l'installateur et crée la release `v<version>` avec `BlocForge-Setup-<version>.exe`,
+son `.blockmap` et `latest.yml` (le fichier que lit l'app pour savoir s'il y a une mise à jour).
+
+## Structure
+
+```
+src/main/      processus principal Electron
+  terminals.js   agents = terminaux (node-pty), sessions, pause/reprise
+  hooks.js       serveur local qui reçoit les hooks Claude Code (fin de tâche, attention)
+  versions.js    sauvegardes git, releases, retour au présent
+  sync.js        rbxtsc -w + rojo serve
+  gamemap.js     carte du jeu
+  assets.js      assets du jeu et Bibliothèque partagée
+  notes.js       notes Markdown
+  updater.js     mises à jour automatiques (electron-updater, releases GitHub)
+src/renderer/  interface (HTML/CSS/JS sans build, xterm.js)
+template/      projet de jeu généré pour chaque nouveau jeu
+scripts/       test de fumée (lance l'app, pilote l'interface, prend des captures)
+```
+
+## Sécurité
+
+- Claude Code est lancé avec le mode d'autonomie choisi dans les Réglages (Standard par défaut ; *Autonomie totale* à activer en connaissance de cause).
+- Le serveur de hooks n'écoute que sur `127.0.0.1`, sur un port aléatoire, avec un jeton secret.
+- Les connexions aux comptes IA restent dans les outils officiels de chaque fournisseur ; BlocForge ne lit aucun jeton.

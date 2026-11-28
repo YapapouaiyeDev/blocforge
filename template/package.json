@@ -1,0 +1,19 @@
+{
+  "name": "__SLUG__",
+  "version": "0.1.0",
+  "private": true,
+  "description": "__NAME__ — jeu Roblox créé avec BlocForge",
+  "scripts": {
+    "build": "rbxtsc",
+    "watch": "rbxtsc -w"
+  },
+  "devDependencies": {
+    "@rbxts/compiler-types": "3.0.0-types.0",
+    "@rbxts/types": "^1.0.963",
+    "roblox-ts": "^3.0.0",
+    "typescript": "~5.5.4"
+  },
+  "dependencies": {
+    "@rbxts/services": "^1.6.0"
+  }
+}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: bf-asset:; media-src 'self' bf-asset:; font-src 'self' data:"
+    />
+    <title>BlocForge</title>
+    <link rel="stylesheet" href="../../node_modules/@xterm/xterm/css/xterm.css" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header id="titlebar">
+      <div class="tb-logo" title="BlocForge"><span></span><span></span><span></span><span></span></div>
+      <nav id="tabs" class="tb-tabs"></nav>
+      <div class="tb-drag"></div>
+      <div class="tb-right">
+        <button class="tb-search" id="btn-palette" title="Rechercher (Ctrl K)"><i data-icon="search"></i><span>Rechercher</span><kbd>Ctrl K</kbd></button>
+        <button class="tb-btn" id="btn-docs"><i data-icon="book"></i><span>Documentation</span></button>
+        <button class="tb-btn icon-only" id="btn-settings" title="Réglages"><i data-icon="settings"></i></button>
+      </div>
+    </header>
+    <div id="toolbar"></div>
+    <div id="workspace">
+      <aside id="drawer-left" class="drawer left" hidden></aside>
+      <main id="main"></main>
+      <aside id="drawer-right" class="drawer right" hidden></aside>
+    </div>
+
+    <div id="palette" class="palette" hidden>
+      <div class="palette-box">
+        <input id="palette-input" placeholder="Rechercher un jeu, une action…" autocomplete="off" spellcheck="false" />
+        <div id="palette-list" class="palette-list"></div>
+      </div>
+    </div>
+    <div id="menu" class="menu" hidden></div>
+    <div id="tasks" class="tasks"></div>
+    <div id="toasts" class="toasts"></div>
+    <dialog id="dialog"></dialog>
+
+    <script src="../../node_modules/@xterm/xterm/lib/xterm.js"></script>
+    <script src="../../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+    <script src="markdown.js"></script>
+    <script src="icons.js"></script>
+    <script src="docs.js"></script>
+    <script src="core.js"></script>
+    <script src="agents.js"></script>
+    <script src="views.js"></script>
+    <script src="sounds.js"></script>
+    <script src="plugins.js"></script>
+    <script src="home.js"></script>
+  </body>
+</html>
