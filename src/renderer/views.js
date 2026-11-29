@@ -691,7 +691,7 @@ function renderOverview(ps) {
           { class: "card service" },
           h("div", { class: "head" }, h("div", { class: "ico" }, icon(s.icon, 20)), h("div", {}, h("b", {}, s.title), h("div", { class: "faint", style: { fontSize: "12px" } }, "Gratuit · fait par tes agents"))),
           h("div", { class: "muted", style: { fontSize: "13px" } }, s.lead),
-          h("div", { class: "row" }, h("button", { class: "btn small primary", onclick: () => launchMission(ps, s.prompt, s.title) }, icon("sparkles", 13), s.action), h("button", { class: "btn small ghost", onclick: () => ((ps.mygame = id), render()) }, "Détails")),
+          h("div", { class: "row" }, h("button", { class: "btn small primary", onclick: () => launchService(ps, id, s) }, icon("sparkles", 13), s.action), h("button", { class: "btn small ghost", onclick: () => ((ps.mygame = id), render()) }, "Détails")),
         ),
       ),
     ),
@@ -727,6 +727,12 @@ function renderOverview(ps) {
   return page;
 }
 
+/** Lance un service de « Mon jeu » et le compte (statistiques anonymes, une fois par jour). */
+function launchService(ps, id, s) {
+  bf.stats.track(`mission-${id}`).catch(() => {});
+  return launchMission(ps, s.prompt, s.title);
+}
+
 function renderService(ps, s) {
   const page = h("div", { class: "page narrow" });
   page.append(
@@ -736,7 +742,7 @@ function renderService(ps, s) {
     h(
       "div",
       { class: "row", style: { marginTop: "16px" } },
-      h("button", { class: "btn primary big", onclick: () => launchMission(ps, s.prompt, s.title) }, icon("sparkles", 15), s.action),
+      h("button", { class: "btn primary big", onclick: () => launchService(ps, ps.mygame, s) }, icon("sparkles", 15), s.action),
       s.open ? h("button", { class: "btn big", onclick: () => safe(() => bf.projects.openFile(ps.path, s.open)) }, icon("eye", 15), "Ouvrir le wiki") : null,
     ),
     h("details", { style: { marginTop: "18px" } }, h("summary", { class: "faint", style: { cursor: "pointer" } }, "Voir la consigne envoyée à l'agent"), h("div", { class: "msg", style: { marginTop: "8px", fontSize: "12.5px" } }, s.prompt)),

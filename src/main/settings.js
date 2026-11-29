@@ -19,6 +19,8 @@ const DEFAULTS = {
   autoConnectStudio: true,
   /** Plugins Studio que les agents peuvent utiliser : [{ name, note }]. */
   studioPlugins: [],
+  /** Statistiques d'usage anonymes (voir stats.js). */
+  usageStats: true,
 };
 
 function file() {

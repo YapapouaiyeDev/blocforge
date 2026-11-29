@@ -23,6 +23,7 @@ const gamemap = require("./gamemap");
 const notes = require("./notes");
 const assets = require("./assets");
 const updater = require("./updater");
+const stats = require("./stats");
 const { run, which } = require("./util");
 
 let win = null;
@@ -130,9 +131,10 @@ function registerIpc() {
   handle("update:status", () => updater.status());
   handle("update:check", () => updater.check());
   handle("update:install", () => updater.install());
+  handle("stats:track", (name) => stats.track(String(name || "")));
   handle("settings:get", () => settings.get());
   handle("settings:set", (patch) => {
-    const allowed = ["workspaceDir", "permissionMode", "model", "assetMode", "defaultAgent", "notifications", "fontSize", "onboarded", "allowPlaytest", "autoConnectStudio", "studioPlugins"];
+    const allowed = ["workspaceDir", "permissionMode", "model", "assetMode", "defaultAgent", "notifications", "fontSize", "onboarded", "allowPlaytest", "autoConnectStudio", "studioPlugins", "usageStats"];
     const clean = Object.fromEntries(Object.entries(patch || {}).filter(([k]) => allowed.includes(k)));
     const next = settings.set(clean);
     if ("allowPlaytest" in clean || "studioPlugins" in clean) terminals.refreshStates();
@@ -282,6 +284,7 @@ app.whenReady().then(async () => {
   registerAssetProtocol();
   createWindow();
   updater.init((st) => send("update", st));
+  stats.init();
   studiolink.watch((st) => send("studio-link", st));
   // Sait quand tu testes toi-même le jeu dans Studio : les agents continuent à coder sans toucher à ta partie.
   playwatch.watch((s) => terminals.setUserPlay(s));

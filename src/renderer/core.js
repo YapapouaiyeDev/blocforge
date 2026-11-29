@@ -832,12 +832,16 @@ function setupGlobalEvents() {
 function onUpdateStatus(st) {
   const was = state.update;
   state.update = st;
+  if (st.state === "downloading" && !(was && was.state === "downloading")) {
+    // Dès qu'une version est trouvée : on prévient, puis elle se pré-installe en arrière-plan.
+    toast(`Une mise à jour de BloxForge est disponible (${st.version}). On la pré-installe en arrière-plan : elle s'appliquera au prochain redémarrage.`, "info", 9000);
+  }
   if (st.state === "ready" && !(was && was.state === "ready")) {
     // Toast persistant : la mise à jour s'installe toute seule à la fermeture, ou tout de suite via le bouton.
     const el = h(
       "div",
       { class: "toast success update-toast" },
-      h("div", {}, `BloxForge ${st.version} est prête. Elle s'installera quand tu fermeras l'app.`),
+      h("div", {}, `La mise à jour ${st.version} est pré-installée. Elle se fera au prochain redémarrage de BloxForge.`),
       h(
         "div",
         { class: "row", style: { marginTop: "8px", gap: "8px" } },
@@ -849,6 +853,20 @@ function onUpdateStatus(st) {
   }
   const field = document.getElementById("update-field");
   if (field) field.replaceWith(renderUpdateField());
+  renderUpdatePill();
+}
+
+/** Pastille de la barre de titre : visible seulement pendant le téléchargement et quand la mise à jour attend le redémarrage. */
+function renderUpdatePill() {
+  const btn = document.getElementById("btn-update");
+  if (!btn) return;
+  const st = state.update || {};
+  const ready = st.state === "ready";
+  btn.hidden = !(ready || st.state === "downloading");
+  btn.classList.toggle("ready", ready);
+  btn.title = ready ? `La version ${st.version} est prête. Clique pour redémarrer maintenant, sinon elle s'installera à la fermeture.` : `Pré-installation de la version ${st.version || ""}…`;
+  btn.replaceChildren(icon(ready ? "refresh" : "download", 14), h("span", {}, ready ? "Redémarrer pour mettre à jour" : `Mise à jour ${st.progress || 0} %`));
+  btn.onclick = () => (ready ? safe(() => bf.update.install()) : goHome("settings"));
 }
 
 function updateText(st) {
@@ -858,9 +876,9 @@ function updateText(st) {
     case "checking":
       return "Recherche d'une mise à jour…";
     case "downloading":
-      return `Téléchargement de la version ${st.version || ""}… ${st.progress || 0} %`;
+      return `Pré-installation de la version ${st.version || ""}… ${st.progress || 0} %`;
     case "ready":
-      return `La version ${st.version} est prête : redémarre BloxForge pour l'installer.`;
+      return `La version ${st.version} est pré-installée : elle se fera au prochain redémarrage de BloxForge.`;
     case "latest":
       return "BloxForge est à jour.";
     case "error":
@@ -906,7 +924,7 @@ async function boot() {
     if (ps && ps.notesOpen && state.active === ev.project) renderDrawers();
   });
   bf.on.update(onUpdateStatus);
-  bf.update.status().then((st) => (state.update = st)).catch(() => {});
+  bf.update.status().then((st) => ((state.update = st), renderUpdatePill())).catch(() => {});
   bf.app.info().then((i) => {
     state.appVersion = i.version;
     // Une fois par version : confirme que la mise à jour s'est bien installée.

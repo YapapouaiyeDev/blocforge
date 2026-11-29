@@ -15,6 +15,7 @@ function on(channel, cb) {
 contextBridge.exposeInMainWorld("bf", {
   platform: process.platform,
   app: { info: () => call("app:info") },
+  stats: { track: (name) => call("stats:track", name) },
   update: { status: () => call("update:status"), check: () => call("update:check"), install: () => call("update:install") },
   clipboard: { read: () => call("clipboard:read"), write: (t) => call("clipboard:write", t) },
   settings: {

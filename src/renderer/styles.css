@@ -12,6 +12,10 @@
   --accent: #ee7a30;
   --accent2: #ffa45c;
   --accent-soft: rgba(238, 122, 48, 0.14);
+  /* Fond des boutons pleins : orange un peu plus profond pour que le texte blanc reste lisible. */
+  --accent-fill: #d9631d;
+  --accent-fill-hover: #e8732b;
+  --on-accent: #ffffff;
   --ok: #5cc47f;
   --warn: #e6b450;
   --err: #e5584f;
@@ -148,8 +152,8 @@ code { font-family: var(--mono); font-size: 0.92em; background: var(--panel3); p
 .tool.active::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: -5px; height: 2px; border-radius: 2px; background: var(--accent); }
 .tool.on { color: var(--accent2); background: var(--accent-soft); }
 .tool .pip { position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); }
-.tool.primary { background: var(--accent); color: #1b120c; font-weight: 600; }
-.tool.primary:hover { background: var(--accent2); }
+.tool.primary { background: var(--accent-fill); color: var(--on-accent); font-weight: 600; }
+.tool.primary:hover { background: var(--accent-fill-hover); }
 .tool-sep { width: 1px; height: 20px; background: var(--line2); margin: 0 6px; flex: none; }
 .sessions { display: flex; align-items: center; gap: 2px; min-width: 0; overflow: hidden; }
 .session-tab { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 6px 0 10px; border-radius: 7px; border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer; font-size: 12.5px; white-space: nowrap; }
@@ -198,8 +202,8 @@ h3 { font-size: 14px; margin: 0 0 10px; color: var(--text); }
 }
 .btn:hover { background: var(--panel3); border-color: #4a3d33; }
 .btn:disabled { opacity: 0.45; cursor: default; }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: #1b120c; font-weight: 650; }
-.btn.primary:hover { background: var(--accent2); border-color: var(--accent2); }
+.btn.primary { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); font-weight: 650; }
+.btn.primary:hover { background: var(--accent-fill-hover); border-color: var(--accent-fill-hover); }
 .btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
 .btn.ghost:hover { background: var(--panel2); color: var(--text); }
 .btn.danger { background: transparent; border-color: rgba(229, 88, 79, 0.45); color: #ff8a80; }
@@ -451,6 +455,10 @@ dialog::backdrop { background: rgba(5, 4, 3, 0.6); }
 .toasts { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 70; max-width: 420px; }
 .toast { background: var(--panel2); border: 1px solid var(--line2); border-left: 3px solid var(--info); border-radius: 10px; padding: 10px 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); animation: in 0.18s ease-out; }
 .toast.success { border-left-color: var(--ok); }
+.update-pill { color: var(--accent2); background: var(--accent-soft); font-weight: 600; }
+.update-pill[hidden] { display: none; }
+.update-pill.ready { color: var(--on-accent); background: var(--accent-fill); }
+.update-pill.ready:hover { color: var(--on-accent); background: var(--accent-fill-hover); }
 .toast.error { border-left-color: var(--err); }
 @keyframes in { from { transform: translateY(6px); opacity: 0; } }
 .tasks { position: fixed; left: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 65; width: 380px; }

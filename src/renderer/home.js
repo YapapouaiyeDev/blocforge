@@ -196,13 +196,15 @@ function renderSettings() {
   const font = h("input", { class: "input", type: "number", min: 9, max: 24, value: s.fontSize || 13 });
   const notif = h("input", { type: "checkbox" });
   notif.checked = s.notifications !== false;
+  const usage = h("input", { type: "checkbox" });
+  usage.checked = s.usageStats !== false;
   const play = h("input", { type: "checkbox" });
   play.checked = s.allowPlaytest === true;
   const auto = h("input", { type: "checkbox" });
   auto.checked = s.autoConnectStudio !== false;
   const save = async () => {
     const next = await safe(
-      () => bf.settings.set({ permissionMode: perm.value, defaultAgent: agent.value, model: model.value.trim(), fontSize: Number(font.value) || 13, notifications: notif.checked, allowPlaytest: play.checked, autoConnectStudio: auto.checked }),
+      () => bf.settings.set({ permissionMode: perm.value, defaultAgent: agent.value, model: model.value.trim(), fontSize: Number(font.value) || 13, notifications: notif.checked, allowPlaytest: play.checked, autoConnectStudio: auto.checked, usageStats: usage.checked }),
       "Réglages enregistrés. Ils s'appliquent aux prochains agents lancés.",
     );
     if (next) state.settings = next;
@@ -258,6 +260,12 @@ function renderSettings() {
       h("small", {}, "Désactivé : les agents ne lancent jamais le jeu, ils vérifient leur travail autrement et te disent quoi tester. Claude Code est bloqué automatiquement ; les autres agents reçoivent la consigne."),
     ),
     h("label", { class: "toggle" }, notif, h("span", {}, "Notifications Windows quand un agent a fini ou a besoin de toi (si BloxForge n'est pas au premier plan)")),
+    h(
+      "div",
+      { class: "field" },
+      h("label", { class: "toggle" }, usage, h("span", {}, "Envoyer des statistiques d'usage anonymes")),
+      h("small", {}, "Un simple compteur (une fois par jour, et quand tu lances un service de « Mon jeu ») pour savoir combien de personnes utilisent BloxForge. Aucun identifiant, aucun nom de jeu, aucun code."),
+    ),
     h("button", { class: "btn primary", onclick: save }, "Enregistrer"),
     renderUpdateField(),
   );
