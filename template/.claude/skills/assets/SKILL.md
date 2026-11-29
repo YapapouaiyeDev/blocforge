@@ -5,7 +5,7 @@ description: Trouver, insérer ou générer des assets (modèles 3D, textures, m
 
 # Assets (gratuits)
 
-Le mode d'assets choisi dans BlocForge est indiqué dans tes instructions de session :
+Le mode d'assets choisi dans BloxForge est indiqué dans tes instructions de session :
 - **Bibliothèque** : uniquement des assets existants (Creator Store).
 - **Hybride** (défaut) : cherche d'abord dans la bibliothèque, génère si rien ne convient.
 - **Génération** : génère des assets sur mesure.

@@ -1,7 +1,7 @@
 "use strict";
 /* =====================================================================
  * Créateur de sons : l'utilisateur décrit le son (quoi, contexte, style),
- * BlocForge en fait un prompt précis et l'envoie à un nouvel agent.
+ * BloxForge en fait un prompt précis et l'envoie à un nouvel agent.
  * ===================================================================== */
 
 const SOUND_KINDS = [

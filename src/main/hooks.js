@@ -62,7 +62,7 @@ async function start(onEvent) {
   // Antigravity CLI : même serveur, autre format de hooks (voir agy-hook.js).
   const agyHook = path.join(dir, "agy-hook.js");
   fs.copyFileSync(path.join(__dirname, "agy-hook.js"), agyHook);
-  // Filtre Studio MCP pour les agents sans hooks (OpenCode) + adresse locale de BlocForge pour le joindre.
+  // Filtre Studio MCP pour les agents sans hooks (OpenCode) + adresse locale de BloxForge pour le joindre.
   fs.copyFileSync(path.join(__dirname, "studio-proxy.js"), path.join(dir, "studio-proxy.js"));
   writeJson(path.join(dir, "server.json"), { port, token });
   return { port, token, settingsFile, agyHook: agyHook.split(path.sep).join("/"), close: () => server.close() };

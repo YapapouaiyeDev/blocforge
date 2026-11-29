@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * Hooks d'Antigravity CLI (.agents/hooks.json) dans un panneau BlocForge.
+ * Hooks d'Antigravity CLI (.agents/hooks.json) dans un panneau BloxForge.
  * Traduit les événements d'Antigravity vers ceux de Claude Code, les envoie à l'app
  * (même serveur local que hook-client.js) et renvoie la réponse au format Antigravity :
  *   PreToolUse    → { decision: "deny", reason }  (refus : playtest, fichiers réservés, ton test…)
  *   PreInvocation → { injectSteps: [systemMessage] } (ce que font les autres agents, consignes)
- * Hors de BlocForge (variables absentes) ou si l'app ne répond pas : ne bloque rien.
+ * Hors de BloxForge (variables absentes) ou si l'app ne répond pas : ne bloque rien.
  */
 const http = require("http");
 
@@ -91,7 +91,7 @@ function run() {
     if (!t) return finish(ev === "PostToolUse" ? {} : null);
     return post(ev, { ...t, cwd: p.cwd, noInject: true }, (r) => {
       const h = r && r.hookSpecificOutput;
-      if (ev === "PreToolUse" && h && h.permissionDecision === "deny") return finish({ decision: "deny", reason: h.permissionDecisionReason || "Refusé par BlocForge." });
+      if (ev === "PreToolUse" && h && h.permissionDecision === "deny") return finish({ decision: "deny", reason: h.permissionDecisionReason || "Refusé par BloxForge." });
       finish(ev === "PostToolUse" ? {} : null);
     });
   }

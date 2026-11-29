@@ -1,5 +1,6 @@
 const { app, safeStorage } = require("electron");
 const path = require("path");
+const fs = require("fs");
 const { readJson, writeJson } = require("./util");
 
 const DEFAULTS = {
@@ -33,7 +34,11 @@ function get() {
   const r = raw();
   const s = { ...DEFAULTS, ...r };
   delete s.secrets;
-  if (!s.workspaceDir) s.workspaceDir = path.join(app.getPath("documents"), "BlocForge");
+  if (!s.workspaceDir) {
+    // Ancien nom « BlocForge » : on garde ce dossier s'il existe déjà.
+    const legacy = path.join(app.getPath("documents"), "BlocForge");
+    s.workspaceDir = fs.existsSync(legacy) ? legacy : path.join(app.getPath("documents"), "BloxForge");
+  }
   return s;
 }
 

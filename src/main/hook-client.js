@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Appelé par Claude Code (hooks) dans un panneau BlocForge.
+ * Appelé par Claude Code (hooks) dans un panneau BloxForge.
  * Lit l'événement sur stdin, le transmet à l'app via HTTP local, et écrit la
  * réponse de l'app sur stdout (Claude Code la lit : refus, contexte…).
- * Hors de BlocForge (variables absentes) ou si l'app ne répond pas : ne bloque rien.
+ * Hors de BloxForge (variables absentes) ou si l'app ne répond pas : ne bloque rien.
  */
 const http = require("http");
 

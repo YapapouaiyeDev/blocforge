@@ -116,7 +116,7 @@ function killTree(child) {
 }
 
 /** Ouvre une commande interactive dans un nouveau terminal système. */
-function openTerminal(cwd, commandLine, title = "BlocForge") {
+function openTerminal(cwd, commandLine, title = "BloxForge") {
   if (isWin) {
     const wt = which("wt");
     if (wt) {

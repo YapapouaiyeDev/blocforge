@@ -75,7 +75,7 @@ function writeAgentConfigs(dir) {
 }
 
 /**
- * OpenCode 2.x : format « mcp.servers ». Studio passe par le filtre BlocForge (studio-proxy.js),
+ * OpenCode 2.x : format « mcp.servers ». Studio passe par le filtre BloxForge (studio-proxy.js),
  * qui refuse ce qui est interdit (lancement du jeu désactivé, ton test en cours…) : OpenCode n'a pas de hooks.
  * Les autres réglages du fichier sont gardés ; l'ancien format (« mcp.roblox-studio ») est corrigé.
  */
@@ -161,7 +161,7 @@ function update(dir, patch) {
   return meta(dir);
 }
 
-/** Fichiers propres à BlocForge qui ne doivent jamais entrer dans les versions (ajoutés aussi aux anciens jeux). */
+/** Fichiers propres à BloxForge qui ne doivent jamais entrer dans les versions (ajoutés aussi aux anciens jeux). */
 const IGNORED = [".blocforge/sessions.json", ".blocforge/local.json", ".blocforge/agents.json", ".blocforge/*.log", ".agents/hooks.json", ".opencode/plugin/blocforge.js"];
 
 function ensureIgnored(dir) {

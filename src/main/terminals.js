@@ -161,7 +161,7 @@ function commandFor(p, initialPrompt) {
     if (hookInfo.settingsFile) args.push("--settings", hookInfo.settingsFile);
     if (initialPrompt && !p.hasTurns) args.push("--", initialPrompt);
   } else if (p.type === "antigravity") {
-    // Antigravity CLI (Google). Ses hooks (.agents/hooks.json) passent par BlocForge : vrais blocages.
+    // Antigravity CLI (Google). Ses hooks (.agents/hooks.json) passent par BloxForge : vrais blocages.
     ensureAgyHooks(p.project);
     const lib = libraryDir();
     if (lib) args.push("--add-dir", lib);
@@ -192,7 +192,7 @@ function commandFor(p, initialPrompt) {
 
 /**
  * Hooks d'Antigravity pour ce jeu : la clé « blocforge » de .agents/hooks.json (les autres hooks
- * éventuels de l'utilisateur sont gardés). Hors de BlocForge, le script ne fait rien.
+ * éventuels de l'utilisateur sont gardés). Hors de BloxForge, le script ne fait rien.
  */
 function ensureAgyHooks(project) {
   if (!hookInfo.agyHook) return;
@@ -236,7 +236,7 @@ function spawnPane(p, initialPrompt) {
   });
   delete env.NO_COLOR;
   delete env.FORCE_COLOR;
-  // Si BlocForge a été lancé depuis une session Claude Code, ses variables ne doivent pas fuiter :
+  // Si BloxForge a été lancé depuis une session Claude Code, ses variables ne doivent pas fuiter :
   // elles transformeraient l'agent en « sous-session » (pas d'historique, pas de titre de terminal…).
   if (env.CLAUDECODE || env.CLAUDE_CODE_SESSION_ID) {
     for (const k of Object.keys(env)) if (/^(CLAUDE|CLAUDECODE$)/.test(k)) delete env[k];
@@ -337,7 +337,7 @@ function setUserPlay(s) {
   const now = coord.userPlaying();
   if (before !== now) {
     // Les agents en plein travail l'apprennent à leur prochaine action (hook PostToolUse).
-    const msg = now ? `[BlocForge] ${coord.USER_PLAY_LINE()}` : "[BlocForge] L'utilisateur a fini de tester le jeu : tu peux de nouveau utiliser les outils de Roblox Studio.";
+    const msg = now ? `[BloxForge] ${coord.USER_PLAY_LINE()}` : "[BloxForge] L'utilisateur a fini de tester le jeu : tu peux de nouveau utiliser les outils de Roblox Studio.";
     for (const p of panes.values()) if (p.type === "claude" && p.status === "running" && p.busy) coord.notify(p.id, msg);
   }
   refreshStates();
@@ -359,7 +359,7 @@ function create(dir, { type = "claude", session = "s1", prompt = "", title = "" 
   st.order.push(p.id);
   let first = prompt ? String(prompt).replace(/[\r\n]+/g, " ").slice(0, 4000) : "";
   // Les agents sans hooks ne peuvent pas être bloqués : on leur rappelle la consigne dans le prompt.
-  if (first && type !== "claude" && type !== "shell" && !coord.playtestAllowed()) first += ` (Consigne BlocForge : ${coord.PLAYTEST_OFF_SHORT})`;
+  if (first && type !== "claude" && type !== "shell" && !coord.playtestAllowed()) first += ` (Consigne BloxForge : ${coord.PLAYTEST_OFF_SHORT})`;
   if (first && type !== "claude" && type !== "shell" && coord.userPlaying()) first += ` (En ce moment : ${coord.USER_PLAY_LINE()})`;
   // OpenCode, Codex… n'ont pas de contexte ajouté à chaque message : les plugins autorisés vont dans le prompt.
   if (first && !["claude", "antigravity", "shell"].includes(type) && coord.pluginsText()) first += ` (${coord.pluginsText().replace(/\n/g, " ")})`;
@@ -538,7 +538,7 @@ function closeSession(dir, id) {
  * Studio est libre et c'est au tour de cet agent. S'il travaille encore, il est prévenu
  * à sa prochaine action ; s'il avait fini (il attendait Studio), on lui écrit directement.
  */
-const TURN_MSG = "[BlocForge] Roblox Studio est libre et c'est ton tour : tu peux lancer ton playtest maintenant (tu as la priorité pendant 90 secondes). Arrête-le dès que tu as fini.";
+const TURN_MSG = "[BloxForge] Roblox Studio est libre et c'est ton tour : tu peux lancer ton playtest maintenant (tu as la priorité pendant 90 secondes). Arrête-le dès que tu as fini.";
 function playtestTurn(paneId) {
   const p = panes.get(paneId);
   if (!p || !p.proc) return;
@@ -547,7 +547,7 @@ function playtestTurn(paneId) {
     coord.notify(paneId, TURN_MSG);
     return;
   }
-  p.proc.write(TURN_MSG.replace("[BlocForge] ", "BlocForge : "));
+  p.proc.write(TURN_MSG.replace("[BloxForge] ", "BloxForge : "));
   setTimeout(() => p.proc && p.proc.write("\r"), 300);
 }
 
@@ -561,7 +561,7 @@ function onHook(paneId, event, payload, handlers) {
     const reason = p ? coord.beforeTool(p.id, p.project, payload.tool_name, payload.tool_input) : coord.gateExternal(payload.tool_name, payload.tool_input);
     if (!reason) return null;
     if (p) emit({ type: "conflict", pane: info(p), reason });
-    return { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: `[BlocForge] ${reason}` } };
+    return { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: `[BloxForge] ${reason}` } };
   }
   if (event === "Released") {
     if (p) coord.afterTool(p.id, p.project, payload.tool_name, payload.tool_input);
@@ -591,7 +591,7 @@ function onHook(paneId, event, payload, handlers) {
     const reason = coord.beforeTool(p.id, p.project, payload.tool_name, payload.tool_input);
     if (reason) {
       emit({ type: "conflict", pane: info(p), reason });
-      return { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: `[BlocForge] ${reason}` } };
+      return { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: `[BloxForge] ${reason}` } };
     }
     update(p);
     return null;

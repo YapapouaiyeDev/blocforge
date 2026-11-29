@@ -2,6 +2,14 @@ const { app, BrowserWindow, ipcMain, shell, dialog, Notification, clipboard, pro
 const path = require("path");
 const fs = require("fs");
 const { pathToFileURL } = require("url");
+
+// L'app s'appelait « BlocForge » : on garde son dossier de données (réglages, hooks
+// référencés par les projets existants) malgré le nouveau nom.
+app.setPath("userData", path.join(app.getPath("appData"), "BlocForge"));
+// Windows, en développement : identifiant propre pour que la barre des tâches montre le logo
+// de la fenêtre, et non celui d'Electron ou du raccourci de la version installée.
+// (Version installée : electron-builder règle déjà l'identifiant et l'icône du raccourci.)
+if (process.platform === "win32" && !app.isPackaged) app.setAppUserModelId("dev.blocforge.app.dev");
 const settings = require("./settings");
 const projects = require("./projects");
 const doctor = require("./doctor");
@@ -35,11 +43,11 @@ function createWindow() {
     minWidth: 1040,
     minHeight: 660,
     backgroundColor: COLORS.bg,
-    title: "BlocForge",
+    title: "BloxForge",
     autoHideMenuBar: true,
     titleBarStyle: "hidden",
     titleBarOverlay: process.platform === "darwin" ? undefined : { color: COLORS.bg, symbolColor: COLORS.fg, height: 40 },
-    icon: path.join(__dirname, "..", "renderer", "icon.png"),
+    icon: path.join(__dirname, "..", "renderer", process.platform === "win32" ? "icon.ico" : "icon.png"),
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
@@ -61,7 +69,7 @@ function createWindow() {
   win.on("focus", () => win.flashFrame(false));
 }
 
-/** Vérifie qu'un chemin envoyé par l'interface est bien un projet BlocForge. */
+/** Vérifie qu'un chemin envoyé par l'interface est bien un projet BloxForge. */
 function projectPath(p) {
   const dir = path.resolve(String(p || ""));
   if (!projects.isProject(dir)) throw new Error("Projet introuvable");
@@ -109,7 +117,7 @@ function paneName(p) {
 
 async function onAgentDone(p, work = {}) {
   const meta = projects.meta(p.project);
-  notify(`${meta ? meta.name : "BlocForge"} — agent terminé`, paneName(p), p);
+  notify(`${meta ? meta.name : "BloxForge"} — agent terminé`, paneName(p), p);
   // Sauvegarde automatique après chaque tâche d'agent. Si d'autres agents travaillent encore,
   // on ne sauvegarde que les fichiers de celui-ci (leur travail en cours n'est pas mélangé).
   const msg = `${p.label} #${p.num} : ${p.title || "tâche terminée"}`;

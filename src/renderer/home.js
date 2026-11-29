@@ -1,4 +1,4 @@
-/* BlocForge — Accueil : jeux, nouveau projet, préparation, réglages, documentation. */
+/* BloxForge — Accueil : jeux, nouveau projet, préparation, réglages, documentation. */
 "use strict";
 
 function renderHome() {
@@ -160,7 +160,7 @@ function renderSetup() {
     h("div", { class: "card check-row" }, h("div", { class: `state ${ok ? "ok" : optional ? "opt" : "no"}` }, ok ? "✓" : optional ? "–" : "!"), h("div", {}, h("div", { class: "t" }, title), h("div", { class: "d" }, desc)), h("div", { class: "actions" }, ...(ok ? [] : actions)));
   const ver = (x) => (x.ok ? x.version : "non trouvé");
   page.append(
-    h("p", { class: "lead" }, "BlocForge s'appuie sur des outils gratuits et sur tes propres abonnements IA. Installe ce qui manque, puis clique sur « Revérifier »."),
+    h("p", { class: "lead" }, "BloxForge s'appuie sur des outils gratuits et sur tes propres abonnements IA. Installe ce qui manque, puis clique sur « Revérifier »."),
     h("h3", {}, "Indispensable"),
     row(t.node.ok, "Node.js", ver(t.node), [link("Télécharger", "https://nodejs.org/")]),
     row(t.git.ok, "Git", `${ver(t.git)} — sert aux versions.`, [link("Télécharger", "https://git-scm.com/downloads")]),
@@ -211,7 +211,7 @@ function renderSettings() {
     "div",
     { class: "page narrow" },
     h("h1", {}, "Réglages"),
-    h("p", { class: "lead" }, "BlocForge est gratuit et open source. Tes conversations et ton code restent sur ton ordinateur."),
+    h("p", { class: "lead" }, "BloxForge est gratuit et open source. Tes conversations et ton code restent sur ton ordinateur."),
     h(
       "label",
       { class: "field" },
@@ -257,7 +257,7 @@ function renderSettings() {
       h("label", { class: "toggle" }, play, h("span", {}, "Autoriser les agents à lancer le jeu (playtest) dans Roblox Studio pour tester leur travail")),
       h("small", {}, "Désactivé : les agents ne lancent jamais le jeu, ils vérifient leur travail autrement et te disent quoi tester. Claude Code est bloqué automatiquement ; les autres agents reçoivent la consigne."),
     ),
-    h("label", { class: "toggle" }, notif, h("span", {}, "Notifications Windows quand un agent a fini ou a besoin de toi (si BlocForge n'est pas au premier plan)")),
+    h("label", { class: "toggle" }, notif, h("span", {}, "Notifications Windows quand un agent a fini ou a besoin de toi (si BloxForge n'est pas au premier plan)")),
     h("button", { class: "btn primary", onclick: save }, "Enregistrer"),
     renderUpdateField(),
   );

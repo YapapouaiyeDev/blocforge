@@ -1,4 +1,4 @@
-/* BlocForge — grille d'agents : vrais terminaux (xterm.js) reliés aux CLIs dans le processus principal. */
+/* BloxForge — grille d'agents : vrais terminaux (xterm.js) reliés aux CLIs dans le processus principal. */
 "use strict";
 
 const T = new Map(); // id -> { root, term, fit, host, title, when, cover, waiting, opened, lastSize }

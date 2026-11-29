@@ -1,4 +1,4 @@
-/* BlocForge — vues du jeu : Versions, Carte, Assets, Mon jeu, Bibliothèque, Notes. */
+/* BloxForge — vues du jeu : Versions, Carte, Assets, Mon jeu, Bibliothèque, Notes. */
 "use strict";
 
 /* =====================================================================

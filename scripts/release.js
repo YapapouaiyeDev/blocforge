@@ -1,5 +1,5 @@
 /**
- * Publie une nouvelle version de BlocForge (mise à jour automatique pour tous les utilisateurs).
+ * Publie une nouvelle version de BloxForge (mise à jour automatique pour tous les utilisateurs).
  *   npm run release            construit l'installateur et crée la release GitHub
  *   npm run release -- --dry   construit seulement, sans rien publier
  *
@@ -45,7 +45,7 @@ if (ok("gh", ["release", "view", tag, "--repo", REPO])) {
 const dirty = run("git", ["status", "--porcelain"], { quiet: true }).trim();
 if (dirty) log("Attention : des modifications ne sont pas commitées (elles seront quand même dans l'installateur).");
 
-log(`Construction de BlocForge ${version}…`);
+log(`Construction de BloxForge ${version}…`);
 fs.rmSync(path.join(ROOT, "dist"), { recursive: true, force: true });
 run("npx", ["--no-install", "electron-builder", "--win", "--x64", "--publish", "never"]);
 
@@ -60,8 +60,8 @@ if (dry) {
 }
 
 log(`Publication de ${tag} sur ${REPO}…`);
-const notes = `Mise à jour BlocForge ${version}.\n\nL'app installée la télécharge et l'installe toute seule. Nouvelle installation : télécharge **${exe}** et lance-le.`;
-run("gh", ["release", "create", tag, "--repo", REPO, "--target", "main", "--title", `BlocForge ${version}`, "--notes", notes, ...files]);
+const notes = `Mise à jour BloxForge ${version}.\n\nL'app installée la télécharge et l'installe toute seule. Nouvelle installation : télécharge **${exe}** et lance-le.`;
+run("gh", ["release", "create", tag, "--repo", REPO, "--target", "main", "--title", `BloxForge ${version}`, "--notes", notes, ...files]);
 
 // Marque aussi la version dans le repo du code (privé).
 if (!ok("git", ["rev-parse", "-q", "--verify", `refs/tags/${tag}`])) run("git", ["tag", tag]);

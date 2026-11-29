@@ -151,8 +151,8 @@ const USER_PLAY_LINE = () =>
 function userPlayBlock(tool) {
   if (!userPlaying() || !/^mcp__.*roblox.*__/i.test(tool || "") || STUDIO_READONLY.test(tool)) return null;
   if (/start_stop_play$/.test(tool))
-    return `L'utilisateur est en train de tester le jeu dans Studio : ne lance pas et n'arrête pas le jeu, c'est sa partie. Continue à coder dans les fichiers ; BlocForge te préviendra quand il aura fini.`;
-  return `L'utilisateur est en train de tester le jeu dans Studio : cette action modifierait sa partie en cours (et serait perdue à la fin du test). Ne touche pas à Studio pour l'instant : continue à coder dans les fichiers du projet, et refais cette action quand BlocForge te dira que son test est fini.`;
+    return `L'utilisateur est en train de tester le jeu dans Studio : ne lance pas et n'arrête pas le jeu, c'est sa partie. Continue à coder dans les fichiers ; BloxForge te préviendra quand il aura fini.`;
+  return `L'utilisateur est en train de tester le jeu dans Studio : cette action modifierait sa partie en cours (et serait perdue à la fin du test). Ne touche pas à Studio pour l'instant : continue à coder dans les fichiers du projet, et refais cette action quand BloxForge te dira que son test est fini.`;
 }
 
 /** Appel Studio d'un agent qu'on ne peut pas identifier (filtre lancé hors d'un panneau) : règles générales. */
@@ -172,8 +172,8 @@ function playtestAllowed() {
   }
 }
 const PLAYTEST_OFF =
-  "L'utilisateur a désactivé le lancement du jeu par les agents dans BlocForge : ne lance pas de playtest et ne réessaie pas. Vérifie ton travail autrement (compilation, relecture du code, console et captures de Studio en mode édition), puis dis à l'utilisateur en une ou deux phrases ce qu'il doit tester lui-même dans le jeu.";
-const PLAYTEST_OFF_SHORT = "Ne lance pas le jeu (pas de playtest dans Studio) : l'utilisateur l'a désactivé dans BlocForge. Vérifie autrement (compilation, code, console et captures en mode édition) et dis-lui ce qu'il doit tester lui-même.";
+  "L'utilisateur a désactivé le lancement du jeu par les agents dans BloxForge : ne lance pas de playtest et ne réessaie pas. Vérifie ton travail autrement (compilation, relecture du code, console et captures de Studio en mode édition), puis dis à l'utilisateur en une ou deux phrases ce qu'il doit tester lui-même dans le jeu.";
+const PLAYTEST_OFF_SHORT = "Ne lance pas le jeu (pas de playtest dans Studio) : l'utilisateur l'a désactivé dans BloxForge. Vérifie autrement (compilation, code, console et captures en mode édition) et dis-lui ce qu'il doit tester lui-même.";
 
 /** Hook PreToolUse : null = autorisé, sinon raison du refus (envoyée à l'agent). */
 function beforeTool(paneId, project, tool, input) {
@@ -228,7 +228,7 @@ function waitInQueue(paneId, project, why) {
   writeState(project);
   onChange(project);
   const pos = q.indexOf(paneId) + 1;
-  return `${why} Un seul playtest à la fois. Tu es n°${pos} dans la file d'attente : BlocForge te préviendra dès que Studio sera libre pour toi, inutile de réessayer en boucle. En attendant, avance sur le reste de ta tâche (code, vérification avec npx rbxtsc…) ; si tu n'as plus rien d'autre à faire, termine ton message en disant que tu attends Studio.`;
+  return `${why} Un seul playtest à la fois. Tu es n°${pos} dans la file d'attente : BloxForge te préviendra dès que Studio sera libre pour toi, inutile de réessayer en boucle. En attendant, avance sur le reste de ta tâche (code, vérification avec npx rbxtsc…) ; si tu n'as plus rien d'autre à faire, termine ton message en disant que tu attends Studio.`;
 }
 
 /** Hook PostToolUse : mémorise les fichiers modifiés, libère le playtest quand il s'arrête. */
@@ -293,17 +293,17 @@ function contextFor(paneId, project, others) {
   let studio = "";
   if (!playtestAllowed()) studio = PLAYTEST_OFF_SHORT;
   else if (holder && holder !== paneId)
-    studio = `Roblox Studio est en ce moment en playtest pour ${who(holder)} : ne lance pas de playtest tant qu'il n'a pas fini${pos ? ` (tu es n°${pos} dans la file, BlocForge te préviendra)` : ""}.`;
+    studio = `Roblox Studio est en ce moment en playtest pour ${who(holder)} : ne lance pas de playtest tant qu'il n'a pas fini${pos ? ` (tu es n°${pos} dans la file, BloxForge te préviendra)` : ""}.`;
   else if (holder === paneId)
     studio = "C'est toi qui as Roblox Studio en playtest : arrête-le (start_stop_play avec is_start: false) dès que tu as fini de tester, les autres agents attendent.";
   if (userPlaying()) studio = studio ? `${USER_PLAY_LINE()} ${studio}` : USER_PLAY_LINE();
   const plugins = pluginsText();
-  if (!lines.length) return studio || plugins ? [studio ? `[BlocForge] ${studio}` : "[BlocForge]", plugins].filter(Boolean).join("\n") : "";
+  if (!lines.length) return studio || plugins ? [studio ? `[BloxForge] ${studio}` : "[BloxForge]", plugins].filter(Boolean).join("\n") : "";
   return [
-    "[BlocForge] D'autres agents travaillent en ce moment sur ce même jeu :",
+    "[BloxForge] D'autres agents travaillent en ce moment sur ce même jeu :",
     ...lines,
     ...(studio ? [studio] : []),
-    "Ne modifie pas leurs fichiers réservés (BlocForge refusera la modification). Si ta tâche les touche, fais d'abord le reste et réessaie à la fin. Évite aussi de refaire ce qu'ils sont en train de faire. Si la compilation échoue dans un fichier qui n'est pas le tien, ce n'est pas à toi de le corriger : signale-le simplement.",
+    "Ne modifie pas leurs fichiers réservés (BloxForge refusera la modification). Si ta tâche les touche, fais d'abord le reste et réessaie à la fin. Évite aussi de refaire ce qu'ils sont en train de faire. Si la compilation échoue dans un fichier qui n'est pas le tien, ce n'est pas à toi de le corriger : signale-le simplement.",
     ...(plugins ? [plugins] : []),
   ].join("\n");
 }

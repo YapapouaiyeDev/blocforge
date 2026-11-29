@@ -69,7 +69,7 @@ function libraryDir() {
   if (!fs.existsSync(readme)) {
     fs.writeFileSync(
       readme,
-      "# Bibliothèque BlocForge\n\nAssets partagés entre tous tes jeux. Range-les par catégorie :\n" +
+      "# Bibliothèque BloxForge\n\nAssets partagés entre tous tes jeux. Range-les par catégorie :\n" +
         LIBRARY_CATEGORIES.map((c) => `- \`${c.id}/\` — ${c.label}`).join("\n") +
         "\n\nLes agents peuvent chercher ici (noms de fichiers en anglais conseillés) et copier un asset dans `assets/` du projet.\n",
       "utf8",

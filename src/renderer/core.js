@@ -1,4 +1,4 @@
-/* BlocForge — cœur de l'interface : état, onglets de jeux, barre d'outils, palette, événements. */
+/* BloxForge — cœur de l'interface : état, onglets de jeux, barre d'outils, palette, événements. */
 "use strict";
 
 const md = window.renderMarkdown;
@@ -462,7 +462,7 @@ async function closeSession(ps, s) {
   render();
 }
 
-/** Revérifie les agents installés (un agent installé pendant que BlocForge est ouvert doit apparaître tout de suite). */
+/** Revérifie les agents installés (un agent installé pendant que BloxForge est ouvert doit apparaître tout de suite). */
 async function refreshAgentTypes() {
   const list = await bf.term.available().catch(() => null);
   if (list) state.agentTypes = list;
@@ -569,7 +569,7 @@ function openStudioDialog(ps) {
       h(
         "div",
         { class: "connect-hero" },
-        h("div", { class: "side" }, gameIcon(ps.meta, true), "BlocForge"),
+        h("div", { class: "side" }, gameIcon(ps.meta, true), "BloxForge"),
         h("div", { class: `dots ${connected ? "ok" : ""}` }, h("span"), h("span"), h("span")),
         h("div", { class: "side" }, h("span", { class: "gicon lg", style: { background: "#2a221c", color: "#ede4d9" } }, icon("studio", 22)), "Roblox Studio"),
       ),
@@ -595,9 +595,9 @@ function openStudioDialog(ps) {
           !!l.ready,
           "Connexion automatique",
           l.ready
-            ? "Studio se reconnecte tout seul à BlocForge (Rojo : reconnexion auto, sans confirmation) et le serveur MCP de Studio est activé."
+            ? "Studio se reconnecte tout seul à BloxForge (Rojo : reconnexion auto, sans confirmation) et le serveur MCP de Studio est activé."
             : l.pending
-              ? "Ferme Roblox Studio une fois : BlocForge finira de le régler (Studio réécrit ses réglages tant qu'il est ouvert)."
+              ? "Ferme Roblox Studio une fois : BloxForge finira de le régler (Studio réécrit ses réglages tant qu'il est ouvert)."
               : "Vérification…",
           [],
         );
@@ -754,10 +754,10 @@ function paletteCommands() {
   }
   for (const p of state.projects) cmds.push({ group: "Jeux", label: p.name, iconEl: gameIcon(p), hint: timeAgo(p.openedAt), run: () => openProject(p.path) });
   cmds.push(
-    { group: "BlocForge", label: "Nouveau jeu", icon: "plus", run: () => goHome("new") },
-    { group: "BlocForge", label: "Préparation (outils installés)", icon: "check", run: () => goHome("setup") },
-    { group: "BlocForge", label: "Réglages", icon: "settings", run: () => goHome("settings") },
-    { group: "BlocForge", label: "Documentation", icon: "book", run: () => goHome("docs") },
+    { group: "BloxForge", label: "Nouveau jeu", icon: "plus", run: () => goHome("new") },
+    { group: "BloxForge", label: "Préparation (outils installés)", icon: "check", run: () => goHome("setup") },
+    { group: "BloxForge", label: "Réglages", icon: "settings", run: () => goHome("settings") },
+    { group: "BloxForge", label: "Documentation", icon: "book", run: () => goHome("docs") },
   );
   return cmds;
 }
@@ -828,7 +828,7 @@ function setupGlobalEvents() {
   window.addEventListener("resize", closeMenu);
 }
 
-/* ---------- mises à jour de BlocForge ---------- */
+/* ---------- mises à jour de BloxForge ---------- */
 function onUpdateStatus(st) {
   const was = state.update;
   state.update = st;
@@ -837,7 +837,7 @@ function onUpdateStatus(st) {
     const el = h(
       "div",
       { class: "toast success update-toast" },
-      h("div", {}, `BlocForge ${st.version} est prête. Elle s'installera quand tu fermeras l'app.`),
+      h("div", {}, `BloxForge ${st.version} est prête. Elle s'installera quand tu fermeras l'app.`),
       h(
         "div",
         { class: "row", style: { marginTop: "8px", gap: "8px" } },
@@ -860,13 +860,13 @@ function updateText(st) {
     case "downloading":
       return `Téléchargement de la version ${st.version || ""}… ${st.progress || 0} %`;
     case "ready":
-      return `La version ${st.version} est prête : redémarre BlocForge pour l'installer.`;
+      return `La version ${st.version} est prête : redémarre BloxForge pour l'installer.`;
     case "latest":
-      return "BlocForge est à jour.";
+      return "BloxForge est à jour.";
     case "error":
       return `Impossible de vérifier les mises à jour : ${st.error || "erreur inconnue"}`;
     default:
-      return "BlocForge vérifie les mises à jour au démarrage puis toutes les 4 heures.";
+      return "BloxForge vérifie les mises à jour au démarrage puis toutes les 4 heures.";
   }
 }
 
@@ -896,7 +896,7 @@ async function boot() {
   bf.on.studioLink((st) => {
     const was = state.studioLink;
     state.studioLink = st;
-    if (was && was.pending && st.ready) toast("Roblox Studio est configuré : il se connectera tout seul à BlocForge.", "success", 6000);
+    if (was && was.pending && st.ready) toast("Roblox Studio est configuré : il se connectera tout seul à BloxForge.", "success", 6000);
   });
   bf.sync.link().then((st) => (state.studioLink = st)).catch(() => {});
   bf.on.task(onTaskEvent);
@@ -915,7 +915,7 @@ async function boot() {
       last = localStorage.getItem("bf.lastVersion");
       localStorage.setItem("bf.lastVersion", i.version);
     } catch {}
-    if (last !== i.version) toast(last ? `BlocForge a été mis à jour : ${last} → ${i.version}.` : `BlocForge est en version ${i.version}.`, "success", 8000);
+    if (last !== i.version) toast(last ? `BloxForge a été mis à jour : ${last} → ${i.version}.` : `BloxForge est en version ${i.version}.`, "success", 8000);
   }).catch(() => {});
   bf.on.focusPane(async (ev) => {
     await openProject(ev.project);

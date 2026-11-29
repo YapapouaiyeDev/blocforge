@@ -2,7 +2,7 @@
   "name": "__SLUG__",
   "version": "0.1.0",
   "private": true,
-  "description": "__NAME__ — jeu Roblox créé avec BlocForge",
+  "description": "__NAME__ — jeu Roblox créé avec BloxForge",
   "scripts": {
     "build": "rbxtsc",
     "watch": "rbxtsc -w"

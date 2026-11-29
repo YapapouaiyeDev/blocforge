@@ -60,11 +60,8 @@ code { font-family: var(--mono); font-size: 0.92em; background: var(--panel3); p
   padding-right: 140px; /* boutons de fenêtre Windows */
   user-select: none;
 }
-.tb-logo { width: 40px; display: grid; grid-template-columns: 8px 8px; gap: 2px; place-content: center; }
-.tb-logo span { width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
-.tb-logo span:nth-child(2) { background: #f3b15c; }
-.tb-logo span:nth-child(3) { background: #c8572a; }
-.tb-logo span:nth-child(4) { background: #ffd8a8; }
+.tb-logo { width: 40px; display: grid; place-content: center; }
+.tb-logo img { width: 22px; height: 22px; object-fit: contain; display: block; -webkit-user-drag: none; }
 .tb-tabs { display: flex; align-items: stretch; gap: 2px; min-width: 0; overflow: hidden; -webkit-app-region: no-drag; }
 .tb-drag { flex: 1; }
 .tab {

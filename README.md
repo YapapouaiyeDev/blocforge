@@ -1,7 +1,7 @@
-# BlocForge
+# BloxForge
 
 Application de bureau **gratuite et open source** pour créer des jeux Roblox avec tes agents IA
-(Claude Code, Antigravity, Codex, OpenCode…). Tu utilises tes propres abonnements : BlocForge ne revend rien,
+(Claude Code, Antigravity, Codex, OpenCode…). Tu utilises tes propres abonnements : BloxForge ne revend rien,
 et tout reste sur ton ordinateur.
 
 ## Fonctionnalités
@@ -52,7 +52,7 @@ npm run release
 ```
 
 `npm run release` ([scripts/release.js](scripts/release.js)) construit l'installateur et crée la release `v<version>`
-avec `BlocForge-Setup-<version>.exe`, son `.blockmap` et `latest.yml` (le fichier que lit l'app pour savoir s'il y a
+avec `BloxForge-Setup-<version>.exe`, son `.blockmap` et `latest.yml` (le fichier que lit l'app pour savoir s'il y a
 une mise à jour), puis pose le tag `v<version>` sur le repo du code. Il refuse de publier une version qui existe déjà.
 `npm run release -- --dry` construit sans rien publier. Il faut être connecté avec `gh auth login`.
 
@@ -77,4 +77,4 @@ scripts/       test de fumée (lance l'app, pilote l'interface, prend des captur
 
 - Claude Code est lancé avec le mode d'autonomie choisi dans les Réglages (Standard par défaut ; *Autonomie totale* à activer en connaissance de cause).
 - Le serveur de hooks n'écoute que sur `127.0.0.1`, sur un port aléatoire, avec un jeton secret.
-- Les connexions aux comptes IA restent dans les outils officiels de chaque fournisseur ; BlocForge ne lit aucun jeton.
+- Les connexions aux comptes IA restent dans les outils officiels de chaque fournisseur ; BloxForge ne lit aucun jeton.

@@ -15,7 +15,7 @@ description: Préparer et publier une version du jeu (checklist, réglages de la
 
 ## Publication
 L'utilisateur publie lui-même depuis Studio : **File → Publish to Roblox** (ses droits, son compte).
-Ensuite, dans BlocForge, onglet **Versions** : créer un instantané nommé (ex. « v1.0 en ligne »).
+Ensuite, dans BloxForge, onglet **Versions** : créer un instantané nommé (ex. « v1.0 en ligne »).
 
 ## Après la mise en ligne
 - Bug urgent : corrige, compile, playtest, republie. Les serveurs existants gardent l'ancienne version : Creator Hub → « Shut down all servers » (ou migrer) pour forcer la mise à jour.

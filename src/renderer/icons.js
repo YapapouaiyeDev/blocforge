@@ -1,4 +1,4 @@
-/* Icônes SVG (traits, 24×24) — dessinées pour BlocForge. */
+/* Icônes SVG (traits, 24×24) — dessinées pour BloxForge. */
 "use strict";
 const ICONS = {
   home: "M3 10.5 12 3l9 7.5M5 9v11h5v-6h4v6h5V9",

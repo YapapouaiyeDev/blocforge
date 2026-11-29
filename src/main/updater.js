@@ -1,5 +1,5 @@
 /**
- * Mises à jour automatiques de BlocForge (electron-updater).
+ * Mises à jour automatiques de BloxForge (electron-updater).
  * Les installateurs sont publiés dans les releases GitHub du repo public
  * YapapouaiyeDev/blocforge-releases (voir "build.publish" dans package.json).
  * Vérifie au démarrage puis toutes les 4 heures, télécharge en arrière-plan,
@@ -52,7 +52,7 @@ async function check() {
 
 function install() {
   if (!updater || status.state !== "ready") throw new Error("Aucune mise à jour prête à installer.");
-  // isSilent = true : pas d'assistant NSIS ; isForceRunAfter = true : BlocForge se relance après.
+  // isSilent = true : pas d'assistant NSIS ; isForceRunAfter = true : BloxForge se relance après.
   setImmediate(() => updater.quitAndInstall(true, true));
   return true;
 }

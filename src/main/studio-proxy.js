@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 /**
- * Filtre BlocForge devant le serveur MCP de Roblox Studio (pour les agents sans hooks, ex. OpenCode).
- * Il lance le vrai serveur (mcp.bat), transmet tout, mais demande d'abord à BlocForge si chaque
+ * Filtre BloxForge devant le serveur MCP de Roblox Studio (pour les agents sans hooks, ex. OpenCode).
+ * Il lance le vrai serveur (mcp.bat), transmet tout, mais demande d'abord à BloxForge si chaque
  * appel d'outil est permis (lancement du jeu désactivé, test de l'utilisateur en cours, file d'attente…).
  * Un appel refusé reçoit une réponse d'erreur expliquant pourquoi ; il n'atteint jamais Studio.
- * Si BlocForge ne répond pas, l'appel est transmis (le filtre ne bloque jamais Studio par erreur).
+ * Si BloxForge ne répond pas, l'appel est transmis (le filtre ne bloque jamais Studio par erreur).
  */
 const http = require("http");
 const path = require("path");
 const fs = require("fs");
 const { spawn } = require("child_process");
 
-// Adresse de BlocForge : variables du panneau, sinon le fichier écrit par BlocForge à côté de ce script
+// Adresse de BloxForge : variables du panneau, sinon le fichier écrit par BloxForge à côté de ce script
 // (OpenCode lance ses serveurs MCP depuis son service d'arrière-plan, sans nos variables).
 let port = Number(process.env.BLOCFORGE_HOOK_PORT || 0);
 let token = process.env.BLOCFORGE_HOOK_TOKEN || "";
@@ -46,7 +46,7 @@ process.stdin.on("end", quit);
 process.on("SIGTERM", quit);
 
 function ask(event, payload) {
-  refreshServer(); // BlocForge a pu redémarrer depuis (nouveau port)
+  refreshServer(); // BloxForge a pu redémarrer depuis (nouveau port)
   return new Promise((resolve) => {
     if (!port || !token) return resolve(null);
     const req = http.request(
@@ -70,7 +70,7 @@ function ask(event, payload) {
   });
 }
 
-// Les messages sont traités dans l'ordre (un appel en attente de réponse de BlocForge bloque la suite).
+// Les messages sont traités dans l'ordre (un appel en attente de réponse de BloxForge bloque la suite).
 let buf = "";
 let chain = Promise.resolve();
 process.stdin.setEncoding("utf8");
@@ -97,11 +97,11 @@ async function handle(line) {
     const h = r && r.hookSpecificOutput;
     if (h && h.permissionDecision === "deny") {
       // resultType : exigé par la révision 2026-07-28 du protocole MCP (ignoré par les plus anciennes).
-      const reply = { jsonrpc: "2.0", id: msg.id, result: { resultType: "complete", content: [{ type: "text", text: h.permissionDecisionReason || "Refusé par BlocForge." }], isError: true } };
+      const reply = { jsonrpc: "2.0", id: msg.id, result: { resultType: "complete", content: [{ type: "text", text: h.permissionDecisionReason || "Refusé par BloxForge." }], isError: true } };
       process.stdout.write(JSON.stringify(reply) + "\n");
       return;
     }
-    // Arrêt du jeu : BlocForge libère Studio pour les autres agents.
+    // Arrêt du jeu : BloxForge libère Studio pour les autres agents.
     if (/start_stop_play$/.test(tool_name) && args.is_start === false) ask("Released", { tool_name, tool_input });
   }
   child.stdin.write(line + "\n");

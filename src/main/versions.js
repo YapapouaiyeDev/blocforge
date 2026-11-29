@@ -2,7 +2,7 @@ const path = require("path");
 const { run, readJson, writeJson } = require("./util");
 
 /** Historique des versions du projet, basé sur git (local, gratuit, illimité). */
-const GIT_ID = ["-c", "user.name=BlocForge", "-c", "user.email=blocforge@localhost", "-c", "core.autocrlf=false"];
+const GIT_ID = ["-c", "user.name=BloxForge", "-c", "user.email=blocforge@localhost", "-c", "core.autocrlf=false"];
 
 function git(cwd, args) {
   return run("git", [...GIT_ID, ...args], { cwd, timeoutMs: 60000 });

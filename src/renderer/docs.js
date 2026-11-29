@@ -1,8 +1,8 @@
 /* Documentation intégrée (Markdown). */
-window.BF_DOCS = `# Documentation BlocForge
+window.BF_DOCS = `# Documentation BloxForge
 
-BlocForge est une application **gratuite et open source** pour créer des jeux Roblox avec tes agents IA.
-Tu utilises tes propres abonnements (Claude, ChatGPT, Google…) : rien n'est revendu, rien ne passe par un serveur BlocForge.
+BloxForge est une application **gratuite et open source** pour créer des jeux Roblox avec tes agents IA.
+Tu utilises tes propres abonnements (Claude, ChatGPT, Google…) : rien n'est revendu, rien ne passe par un serveur BloxForge.
 
 ## Le principe
 
@@ -27,7 +27,7 @@ Tu utilises tes propres abonnements (Claude, ChatGPT, Google…) : rien n'est re
 | Studio | Connexion à Roblox Studio (compilation + Rojo). |
 | Mon jeu | Infos du jeu et services : analytics, miniatures, wiki, publication. |
 | Assets | Tout ce que les agents ont créé pour ce jeu. |
-| Son | Décris un son (quoi, dans quel contexte, style, durée) : BlocForge écrit le prompt et un nouvel agent le génère dans assets/sounds. |
+| Son | Décris un son (quoi, dans quel contexte, style, durée) : BloxForge écrit le prompt et un nouvel agent le génère dans assets/sounds. |
 | Notes | Tes notes et celles des agents (dossier notes/). |
 | Ajouter un agent | Claude Code, Antigravity, Codex, OpenCode… en un clic (ou un raccourci clavier). |
 | Pause | Met tous les agents du jeu en pause ; « Reprendre » relance les conversations là où elles étaient. |
@@ -47,13 +47,13 @@ Tu utilises tes propres abonnements (Claude, ChatGPT, Google…) : rien n'est re
 1. Quand tu publies une mise à jour sur Roblox, clique **Publier une release**.
 2. Un bug urgent en ligne ? Dans **Versions**, clique **Revenir à cette release** : le code revient à la version en ligne.
 3. Fais corriger le bug par un agent, publie le correctif.
-4. Clique **Revenir au présent** : tu retrouves ton travail en cours, et BlocForge te propose de faire reporter la correction par un agent.
+4. Clique **Revenir au présent** : tu retrouves ton travail en cours, et BloxForge te propose de faire reporter la correction par un agent.
 
 La map construite dans Studio n'est pas dans ces versions : sauvegarde la place dans Studio (Ctrl S).
 
 ## Notifications
 
-Quand un agent Claude Code termine ou a besoin de toi, et que BlocForge n'est pas au premier plan, tu reçois une notification Windows. Tu peux la désactiver dans les Réglages.
+Quand un agent Claude Code termine ou a besoin de toi, et que BloxForge n'est pas au premier plan, tu reçois une notification Windows. Tu peux la désactiver dans les Réglages.
 
 ## Générer des images, des sons et des modèles 3D
 
