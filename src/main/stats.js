@@ -17,9 +17,9 @@ const path = require("path");
 const { readJson, writeJson } = require("./util");
 const settings = require("./settings");
 
-const pkg = require("../../package.json");
-const pub = pkg.build.publish[0];
-const BASE = `https://github.com/${pub.owner}/${pub.repo}/releases/download/stats/`;
+// En dur : dans l'app installée, electron-builder retire le bloc « build » du package.json
+// (même repo que build.publish, lu par scripts/stats.js).
+const BASE = "https://github.com/YapapouaiyeDev/blocforge-releases/releases/download/stats/";
 
 /** Liste fermée : rien d'autre ne peut être compté. */
 const EVENTS = new Set(["install", "jour", "mission-analytics", "mission-thumbnails", "mission-wiki", "mission-launch"]);
@@ -51,6 +51,15 @@ function hit(name) {
 
 /** Compte un événement au plus une fois par jour (ou une seule fois pour « install »). */
 function track(name) {
+  // Les statistiques ne doivent jamais gêner l'app : toute erreur est ignorée.
+  try {
+    return trackUnsafe(name);
+  } catch {
+    return false;
+  }
+}
+
+function trackUnsafe(name) {
   if (!EVENTS.has(name) || !enabled()) return false;
   const st = readJson(file(), {});
   const key = name === "install" ? "install" : `${name}:${today()}`;
