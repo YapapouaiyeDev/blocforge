@@ -10,9 +10,13 @@ const { app, BrowserWindow } = require("electron");
 const outDir = process.env.BLOCFORGE_SMOKE_DIR;
 if (!outDir) throw new Error("BLOCFORGE_SMOKE_DIR manquant");
 fs.mkdirSync(outDir, { recursive: true });
-app.setPath("userData", path.join(outDir, "userData"));
+const userData = path.join(outDir, "userData");
 
 require("../src/main/main.js");
+// Après main.js : il force le dossier de données de l'app (« BlocForge »). Sans ça, le test
+// écrirait dans les vrais réglages de l'utilisateur (dossier des jeux, modèle…).
+app.setPath("userData", userData);
+if (app.getPath("userData") !== userData) throw new Error("Le test n'utilise pas son propre dossier de données : arrêt.");
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (...a) => console.log("[smoke]", ...a);

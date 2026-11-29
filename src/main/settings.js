@@ -36,6 +36,9 @@ function get() {
   const r = raw();
   const s = { ...DEFAULTS, ...r };
   delete s.secrets;
+  // Dossier des jeux supprimé ou introuvable (disque débranché, dossier temporaire effacé…) :
+  // on revient au dossier par défaut plutôt que d'afficher une liste vide.
+  if (s.workspaceDir && !fs.existsSync(s.workspaceDir)) s.workspaceDir = "";
   if (!s.workspaceDir) {
     // Ancien nom « BlocForge » : on garde ce dossier s'il existe déjà.
     const legacy = path.join(app.getPath("documents"), "BlocForge");
