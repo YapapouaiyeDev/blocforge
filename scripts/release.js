@@ -1,6 +1,7 @@
 /**
  * Publie une nouvelle version de BloxForge (mise à jour automatique pour tous les utilisateurs).
  *   npm run release            construit l'installateur et crée la release GitHub
+ *   npm run release -- 0.1.7   idem, en réglant d'abord la version (ou patch / minor / major)
  *   npm run release -- --dry   construit seulement, sans rien publier
  *
  * Construit avec electron-builder (--publish never) puis envoie les fichiers avec `gh`
@@ -12,6 +13,25 @@ const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
+
+// Numéro de version en argument : `npm run release -- 0.1.7` ou `-- patch|minor|major`.
+// Le numéro doit avoir exactement 3 parties (x.y.z) : c'est ce que comprennent les mises à jour automatiques.
+{
+  const want = process.argv.slice(2).find((a) => !a.startsWith("--"));
+  if (want) {
+    const file = path.join(ROOT, "package.json");
+    const text = fs.readFileSync(file, "utf8");
+    const cur = (text.match(/"version":\s*"(\d+)\.(\d+)\.(\d+)"/) || []).slice(1).map(Number);
+    if (cur.length !== 3) throw new Error("Version actuelle illisible dans package.json");
+    const next = { patch: [cur[0], cur[1], cur[2] + 1], minor: [cur[0], cur[1] + 1, 0], major: [cur[0] + 1, 0, 0] }[want] || (/^\d+\.\d+\.\d+$/.test(want) ? want.split(".").map(Number) : null);
+    if (!next) {
+      console.error(`\n[release] ERREUR : version « ${want} » refusée. Utilise x.y.z (ex. 0.1.7, 1.1.0) ou patch / minor / major.\nPas de 4e partie (0.1.6.5) : les mises à jour automatiques ne la comprennent pas.\n`);
+      process.exit(1);
+    }
+    fs.writeFileSync(file, text.replace(/"version":\s*"[^"]*"/, `"version": "${next.join(".")}"`), "utf8");
+    console.log(`[release] version : ${cur.join(".")} -> ${next.join(".")}`);
+  }
+}
 const pkg = require(path.join(ROOT, "package.json"));
 const pub = pkg.build.publish[0];
 const REPO = `${pub.owner}/${pub.repo}`;

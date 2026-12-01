@@ -20,7 +20,7 @@ et tout reste sur ton ordinateur.
 | **Assets** | Galerie des images, sons, musiques, modèles 3D et animations du jeu (`assets/`), avec l'ID Roblox une fois l'asset envoyé. |
 | **Bibliothèque** | Assets partagés entre tous tes jeux (`_Bibliotheque/`), consultables par les agents. |
 | **Notes** | Notes Markdown du jeu (`notes/`), lues et écrites aussi par les agents. |
-| **Mon jeu** | Aperçu et services lancés par un agent : analytics, miniatures, wiki, revue de publication. |
+| **Mon jeu** | Aperçu et services lancés par un agent : analytics, miniatures, wiki GitBook (pages Markdown dans `wiki/`, publiées via GitBook), revue de publication. |
 | **Palette** | `Ctrl K` pour retrouver un jeu ou une action. |
 
 ## Lancer

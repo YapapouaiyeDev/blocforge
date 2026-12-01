@@ -639,12 +639,14 @@ const SERVICES = {
   wiki: {
     icon: "globe",
     title: "Wiki du jeu",
-    lead: "Un agent écrit un wiki complet à partir du code (chiffres exacts : prix, cooldowns, récompenses) : un site statique dans le dossier wiki/, à publier gratuitement (GitHub Pages, Netlify…).",
-    points: ["Pages générées depuis le code, toujours à jour", "Objets, monnaies, Game Passes, commandes, FAQ", "Site HTML autonome, sans serveur", "À régénérer après chaque mise à jour"],
+    lead: "Un agent écrit un wiki complet à partir du code (chiffres exacts : prix, cooldowns, récompenses) au format GitBook : des pages Markdown dans le dossier wiki/, que tu publies sur GitBook (gratuit pour un wiki public).",
+    points: ["Pages Markdown générées depuis le code, toujours à jour", "Objets, monnaies, Game Passes, commandes, FAQ", "Format GitBook : README.md + SUMMARY.md (le sommaire)", "Synchronisation avec GitBook via GitHub (Git Sync), ou import des fichiers", "À régénérer après chaque mise à jour"],
     prompt:
-      "Crée (ou mets à jour) le wiki du jeu dans le dossier wiki/ : un site statique HTML/CSS autonome (index.html + pages), joli et lisible sur mobile, généré à partir du code source (valeurs exactes : prix, cooldowns, récompenses, objets, Game Passes, commandes, FAQ joueurs). Pas de dépendance externe. Termine en m'expliquant comment le publier gratuitement.",
-    action: "Générer le wiki",
-    open: "wiki/index.html",
+      "Crée (ou mets à jour) le wiki du jeu pour GitBook, dans le dossier wiki/ : uniquement des fichiers Markdown, PAS de site HTML. Structure attendue par GitBook : wiki/README.md (page d'accueil du wiki), wiki/SUMMARY.md (sommaire : liste de liens Markdown, avec des sections `##` et des pages imbriquées par indentation) et une page .md par sujet (ou un sous-dossier par thème, avec son README.md). Ajoute aussi à la RACINE du projet un fichier .gitbook.yaml contenant `root: ./wiki/` (pour que GitBook ne lise que ce dossier) — s'il existe déjà, garde ses autres réglages. Génère le contenu à partir du code source (valeurs exactes : prix, cooldowns, récompenses, objets, monnaies, Game Passes, commandes, FAQ joueurs), en langage simple pour des joueurs, sans jargon de code. Chaque page commence par un titre `# …`, chaque page du dossier doit apparaître dans SUMMARY.md, et les liens entre pages sont relatifs. Si tu en as besoin, tu peux utiliser les blocs GitBook comme `{% hint style=\"info\" %}…{% endhint %}`, mais avec parcimonie. Les images vont dans wiki/.gitbook/assets/. Termine en m'expliquant, en quelques lignes, comment le publier sur GitBook : 1) mettre le projet sur GitHub, 2) dans GitBook, créer un espace puis Configure → GitHub Sync, choisir le dépôt et la branche, 3) vérifier que le dossier racine lu est wiki/ ; ou sinon importer les fichiers .md à la main. Ne tente pas de publier toi-même.",
+    action: "Générer le wiki GitBook",
+    open: "wiki",
+    openLabel: "Ouvrir le dossier wiki",
+    link: { url: "https://app.gitbook.com", label: "Ouvrir GitBook" },
   },
   launch: {
     icon: "rocket",
@@ -749,7 +751,23 @@ function renderService(ps, s) {
       "div",
       { class: "row", style: { marginTop: "16px" } },
       h("button", { class: "btn primary big", onclick: () => launchService(ps, ps.mygame, s) }, icon("sparkles", 15), s.action),
-      s.open ? h("button", { class: "btn big", onclick: () => safe(() => bf.projects.openFile(ps.path, s.open)) }, icon("eye", 15), "Ouvrir le wiki") : null,
+      s.open
+        ? h(
+            "button",
+            {
+              class: "btn big",
+              onclick: () =>
+                safe(async () => {
+                  // openPath renvoie un message d'erreur (sans lever d'exception) si le dossier n'existe pas encore.
+                  const err = await bf.projects.reveal(ps.path, s.open);
+                  if (err) toast("Le dossier wiki/ n'existe pas encore : génère d'abord le wiki.", "info", 5000);
+                }),
+            },
+            icon("folder", 15),
+            s.openLabel || "Ouvrir le dossier",
+          )
+        : null,
+      s.link ? h("button", { class: "btn big", onclick: () => safe(() => bf.tools.openUrl(s.link.url)) }, icon("globe", 15), s.link.label) : null,
     ),
     h("details", { style: { marginTop: "18px" } }, h("summary", { class: "faint", style: { cursor: "pointer" } }, "Voir la consigne envoyée à l'agent"), h("div", { class: "msg", style: { marginTop: "8px", fontSize: "12.5px" } }, s.prompt)),
   );

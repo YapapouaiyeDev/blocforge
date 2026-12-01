@@ -25,7 +25,7 @@ Tu utilises tes propres abonnements (Claude, ChatGPT, Google…) : rien n'est re
 | Carte | Le jeu vu comme une carte : systèmes, économie, boutique… |
 | Sessions | Plusieurs onglets d'agents par jeu (ex. « Gameplay », « Interface »). |
 | Studio | Connexion à Roblox Studio (compilation + Rojo). |
-| Mon jeu | Infos du jeu et services : analytics, miniatures, wiki, publication. |
+| Mon jeu | Infos du jeu et services : analytics, miniatures, wiki GitBook, publication. |
 | Assets | Tout ce que les agents ont créé pour ce jeu. |
 | Son | Décris un son (quoi, dans quel contexte, style, durée) : BloxForge écrit le prompt et un nouvel agent le génère dans assets/sounds. |
 | Notes | Tes notes et celles des agents (dossier notes/). |
