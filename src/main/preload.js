@@ -76,6 +76,7 @@ contextBridge.exposeInMainWorld("bf", {
     present: (p) => call("versions:present", p),
   },
   map: { analyze: (p) => call("map:analyze", p), tree: (p) => call("map:tree", p) },
+  aiContext: { sync: (p) => call("aicontext:sync", p), status: (p) => call("aicontext:status", p) },
   notes: {
     list: (p) => call("notes:list", p),
     read: (p, f) => call("notes:read", p, f),
@@ -102,5 +103,6 @@ contextBridge.exposeInMainWorld("bf", {
     versions: (cb) => on("versions", cb),
     focusPane: (cb) => on("focus-pane", cb),
     update: (cb) => on("update", cb),
+    aiContext: (cb) => on("aicontext", cb),
   },
 });

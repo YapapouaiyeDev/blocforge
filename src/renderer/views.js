@@ -268,6 +268,12 @@ function drawMap(wrap, ps, tree) {
         icon("sparkles", 13),
         tree.custom ? "Mettre à jour avec un agent" : "Faire la carte gameplay avec un agent",
       ),
+      h(
+        "button",
+        { class: "btn small", title: "Régénère .blocforge/project-map.md et la section BloxForge de CLAUDE.md / AGENTS.md (code + Explorer Studio). Tes notes ne sont pas touchées.", onclick: () => syncAiContext(ps) },
+        icon("sparkles", 13),
+        "Sync AI Context",
+      ),
       h("button", { class: "btn small", onclick: () => setView("map") }, icon("refresh", 13), "Actualiser"),
     ),
     h("div", { class: "map-zoom" }, h("button", { class: "iconbtn", onclick: () => zoom(1.2), title: "Zoomer" }, icon("plus", 15)), h("button", { class: "iconbtn", onclick: () => zoom(1 / 1.2), title: "Dézoomer" }, icon("zoomOut", 15)), h("button", { class: "iconbtn", onclick: fitAll, title: "Tout voir" }, icon("maximize", 14))),

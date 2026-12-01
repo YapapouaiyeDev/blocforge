@@ -50,6 +50,8 @@ app.whenReady().then(async () => {
     await wait(2500);
     await shot("01-accueil");
     log("accueil", await text());
+    // Le dossier doit exister : sinon settings.get() revient au vrai dossier des jeux de l'utilisateur.
+    fs.mkdirSync(path.join(outDir, "workspace"), { recursive: true });
     const ws = path.join(outDir, "workspace").replace(/\\/g, "\\\\");
     await js(`bf.settings.set({ workspaceDir: "${ws}", model: "haiku" }).then(s => { state.settings = s; })`);
     await js(`goHome("new")`);

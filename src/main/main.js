@@ -24,10 +24,24 @@ const notes = require("./notes");
 const assets = require("./assets");
 const updater = require("./updater");
 const stats = require("./stats");
+const aisync = require("./aisync");
 const { run, which } = require("./util");
 
 let win = null;
 let hookServer = null;
+/** Jeux ouverts pendant cette session (pour démarrer/arrêter l'auto-sync du contexte IA). */
+const openedProjects = new Set();
+
+const aiEvent = (ev) => send("aicontext", ev);
+function autoAiContext() {
+  return settings.get().autoSyncAiContext !== false;
+}
+function refreshAiWatchers() {
+  for (const dir of openedProjects) {
+    if (autoAiContext()) !aisync.watching(dir) && aisync.watch(dir, aiEvent);
+    else aisync.unwatch(dir);
+  }
+}
 
 protocol.registerSchemesAsPrivileged([{ scheme: "bf-asset", privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
 
@@ -121,6 +135,11 @@ async function onAgentDone(p, work = {}) {
   notify(`${meta ? meta.name : "BloxForge"} — agent terminé`, paneName(p), p);
   // Sauvegarde automatique après chaque tâche d'agent. Si d'autres agents travaillent encore,
   // on ne sauvegarde que les fichiers de celui-ci (leur travail en cours n'est pas mélangé).
+  // L'agent a pu modifier la scène Studio (MCP) : carte et CLAUDE.md à jour avant la sauvegarde.
+  if (autoAiContext()) {
+    const r = await aisync.sync(p.project, { studio: true }).catch(() => null);
+    if (r && (r.written.length || r.errors.length)) aiEvent({ type: "synced", project: p.project, auto: true, ...r });
+  }
   const msg = `${p.label} #${p.num} : ${p.title || "tâche terminée"}`;
   const made = await (work.othersBusy ? versions.snapshotFiles(p.project, msg, work.files) : versions.snapshot(p.project, msg)).catch(() => false);
   if (made) send("versions", { project: p.project });
@@ -134,10 +153,11 @@ function registerIpc() {
   handle("stats:track", (name) => stats.track(String(name || "")));
   handle("settings:get", () => settings.get());
   handle("settings:set", (patch) => {
-    const allowed = ["workspaceDir", "permissionMode", "model", "assetMode", "defaultAgent", "notifications", "fontSize", "onboarded", "allowPlaytest", "autoConnectStudio", "studioPlugins", "usageStats"];
+    const allowed = ["workspaceDir", "permissionMode", "model", "assetMode", "defaultAgent", "notifications", "fontSize", "onboarded", "allowPlaytest", "autoConnectStudio", "studioPlugins", "usageStats", "autoSyncAiContext"];
     const clean = Object.fromEntries(Object.entries(patch || {}).filter(([k]) => allowed.includes(k)));
     const next = settings.set(clean);
     if ("allowPlaytest" in clean || "studioPlugins" in clean) terminals.refreshStates();
+    if ("autoSyncAiContext" in clean) refreshAiWatchers();
     return next;
   });
   handle("settings:pickWorkspace", async () => {
@@ -156,6 +176,8 @@ function registerIpc() {
   handle("projects:open", (p) => {
     const dir = projectPath(p);
     projects.touch(dir);
+    openedProjects.add(dir);
+    refreshAiWatchers();
     return {
       meta: projects.meta(dir),
       path: dir,
@@ -236,6 +258,15 @@ function registerIpc() {
   handle("versions:release", (p, name) => versions.publishRelease(projectPath(p), name));
   handle("versions:present", (p) => versions.backToPresent(projectPath(p)));
 
+  /* contexte IA : carte du projet + section BloxForge de CLAUDE.md / AGENTS.md */
+  handle("aicontext:sync", async (p) => {
+    const dir = projectPath(p);
+    const r = await aisync.sync(dir, { studio: true });
+    aiEvent({ type: "synced", project: dir, auto: false, ...r });
+    return r;
+  });
+  handle("aicontext:status", (p) => ({ auto: autoAiContext(), watching: aisync.watching(projectPath(p)) }));
+
   handle("map:analyze", (p) => gamemap.analyze(projectPath(p)));
   handle("map:tree", (p) => {
     const dir = projectPath(p);
@@ -296,6 +327,7 @@ app.whenReady().then(async () => {
 app.on("before-quit", () => {
   terminals.stopAll();
   sync.stopAll();
+  aisync.unwatchAll();
   playwatch.stopClient();
   if (hookServer) hookServer.close();
 });

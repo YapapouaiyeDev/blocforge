@@ -145,6 +145,11 @@ async function create(name, customSlug) {
   const now = new Date().toISOString();
   writeJson(path.join(dir, ".blocforge", "project.json"), { name, slug: path.basename(dir), createdAt: now });
   writeJson(path.join(dir, ".blocforge", "local.json"), { openedAt: now });
+  // Carte du projet + section BloxForge de CLAUDE.md / AGENTS.md dès la création (sans Studio).
+  try {
+    require("./aicontext").sync(dir, { name });
+  } catch {}
+  ensureIgnored(dir);
   await versions.init(dir);
   return { name, slug: path.basename(dir), path: dir, createdAt: now, depsInstalled: false };
 }
@@ -162,7 +167,7 @@ function update(dir, patch) {
 }
 
 /** Fichiers propres à BloxForge qui ne doivent jamais entrer dans les versions (ajoutés aussi aux anciens jeux). */
-const IGNORED = [".blocforge/sessions.json", ".blocforge/local.json", ".blocforge/agents.json", ".blocforge/*.log", ".agents/hooks.json", ".opencode/plugin/blocforge.js"];
+const IGNORED = [".blocforge/sessions.json", ".blocforge/local.json", ".blocforge/agents.json", ".blocforge/studio-tree.json", ".blocforge/*.tmp", ".blocforge/*.log", ".agents/hooks.json", ".opencode/plugin/blocforge.js"];
 
 function ensureIgnored(dir) {
   const file = path.join(dir, ".gitignore");

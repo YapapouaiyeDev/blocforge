@@ -715,6 +715,29 @@ function onTaskEvent(ev) {
   }
 }
 
+/* ---------- contexte IA (carte du projet + CLAUDE.md) ---------- */
+function aiContextSummary(r) {
+  const s = r.stats;
+  const parts = [`${s.remotes} remote(s)`, `${s.modules} ModuleScript(s)`, `${s.scripts} script(s)`];
+  if (s.tags) parts.push(`${s.tags} tag(s)`);
+  return parts.join(" · ");
+}
+
+async function syncAiContext(ps) {
+  const r = await safe(() => bf.aiContext.sync(ps.path));
+  if (!r) return;
+  if (r.errors.length) return toast(`Contexte IA : ${r.errors.join(" — ")}`, "error", 9000);
+  const what = r.written.length ? `CLAUDE.md et la carte du projet sont à jour (${aiContextSummary(r)}).` : `Rien n'a changé (${aiContextSummary(r)}).`;
+  const studio = r.studioFresh ? " Explorer Studio capturé." : r.studioReason ? ` Studio non capturé : ${r.studioReason}` : "";
+  toast(what + studio, r.studioFresh || !r.studioReason ? "success" : "info", 7000);
+}
+
+function onAiContextEvent(ev) {
+  // L'auto-sync est silencieuse ; on ne prévient que si une balise BLOXFORGE est cassée.
+  if (ev.type === "synced" && ev.auto && ev.errors && ev.errors.length) toast(`Contexte IA non mis à jour : ${ev.errors[0]}`, "error", 9000);
+  else if (ev.type === "error") toast(`Contexte IA : ${ev.error}`, "error", 7000);
+}
+
 /* ---------- palette (Ctrl K) ---------- */
 let paletteItems = [];
 let paletteSel = 0;
@@ -740,6 +763,7 @@ function paletteCommands() {
       { group: g, label: "Agents", icon: "grid", run: () => setView("agents") },
       { group: g, label: "Versions", icon: "branch", run: () => setView("versions") },
       { group: g, label: "Carte du jeu", icon: "map", run: () => setView("map") },
+      { group: g, label: "Sync AI Context (CLAUDE.md + carte du projet)", icon: "sparkles", run: () => syncAiContext(ps) },
       { group: g, label: "Assets", icon: "image", run: () => setView("assets") },
       { group: g, label: "Mon jeu", icon: "gamepad", run: () => setView("mygame") },
       { group: g, label: "Notes", icon: "note", run: () => ((ps.notesOpen = true), render()) },
@@ -918,6 +942,7 @@ async function boot() {
   });
   bf.sync.link().then((st) => (state.studioLink = st)).catch(() => {});
   bf.on.task(onTaskEvent);
+  bf.on.aiContext(onAiContextEvent);
   bf.on.versions((ev) => {
     const ps = state.P.get(ev.project);
     if (ps && state.active === ev.project && ps.view === "versions") render();

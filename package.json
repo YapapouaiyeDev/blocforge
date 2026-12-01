@@ -1,7 +1,7 @@
 {
   "name": "blocforge",
   "productName": "BloxForge",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Créer des jeux Roblox avec ton agent IA — gratuit et open source.",
   "main": "src/main/main.js",
   "license": "MIT",
@@ -10,6 +10,7 @@
     "dist": "electron-builder --win --x64 --publish never",
     "release": "node scripts/release.js",
     "stats": "node scripts/stats.js",
+    "ai-context": "node scripts/ai-context.js",
     "dist:mac": "electron-builder --mac --arm64 --publish never"
   },
   "devDependencies": {

@@ -55,6 +55,15 @@ La map construite dans Studio n'est pas dans ces versions : sauvegarde la place 
 
 Quand un agent Claude Code termine ou a besoin de toi, et que BloxForge n'est pas au premier plan, tu reçois une notification Windows. Tu peux la désactiver dans les Réglages.
 
+## Contexte IA (Sync AI Context)
+
+Pour que les agents n'inventent pas de chemins, BloxForge leur donne une carte exacte du jeu :
+
+- \`.blocforge/project-map.md\` : dossiers synchronisés par Rojo, scripts avec leur chemin dans Studio, RemoteEvents / RemoteFunctions, et l'arbre de l'Explorer Studio (noms, classes, attributs, tags — sans les propriétés lourdes).
+- Dans \`CLAUDE.md\` (et \`AGENTS.md\`) : une section entre \`<!-- BLOXFORGE:START -->\` et \`<!-- BLOXFORGE:END -->\` avec ces chemins et les règles Roblox à respecter. **Écris tes propres consignes en dehors de ces balises** : elles ne sont jamais modifiées.
+
+La carte se met à jour toute seule quand un script change et après chaque tâche d'agent (réglage *Auto-sync CLAUDE.md on save*). Bouton manuel : **Sync AI Context** dans la Carte du jeu, ou \`Ctrl K\`. Roblox Studio doit être ouvert sur le jeu pour capturer l'Explorer ; sinon la dernière capture est gardée.
+
 ## Générer des images, des sons et des modèles 3D
 
 Claude ne génère pas d'images lui-même. Plusieurs options gratuites ou incluses dans tes abonnements :

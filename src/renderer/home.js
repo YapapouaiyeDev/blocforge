@@ -202,9 +202,11 @@ function renderSettings() {
   play.checked = s.allowPlaytest === true;
   const auto = h("input", { type: "checkbox" });
   auto.checked = s.autoConnectStudio !== false;
+  const aiAuto = h("input", { type: "checkbox" });
+  aiAuto.checked = s.autoSyncAiContext !== false;
   const save = async () => {
     const next = await safe(
-      () => bf.settings.set({ permissionMode: perm.value, defaultAgent: agent.value, model: model.value.trim(), fontSize: Number(font.value) || 13, notifications: notif.checked, allowPlaytest: play.checked, autoConnectStudio: auto.checked, usageStats: usage.checked }),
+      () => bf.settings.set({ permissionMode: perm.value, defaultAgent: agent.value, model: model.value.trim(), fontSize: Number(font.value) || 13, notifications: notif.checked, allowPlaytest: play.checked, autoConnectStudio: auto.checked, usageStats: usage.checked, autoSyncAiContext: aiAuto.checked }),
       "Réglages enregistrés. Ils s'appliquent aux prochains agents lancés.",
     );
     if (next) state.settings = next;
@@ -258,6 +260,13 @@ function renderSettings() {
       h("span", {}, "Lancement du jeu"),
       h("label", { class: "toggle" }, play, h("span", {}, "Autoriser les agents à lancer le jeu (playtest) dans Roblox Studio pour tester leur travail")),
       h("small", {}, "Désactivé : les agents ne lancent jamais le jeu, ils vérifient leur travail autrement et te disent quoi tester. Claude Code est bloqué automatiquement ; les autres agents reçoivent la consigne."),
+    ),
+    h(
+      "div",
+      { class: "field" },
+      h("span", {}, "Contexte IA"),
+      h("label", { class: "toggle" }, aiAuto, h("span", {}, "Auto-sync CLAUDE.md on save : mettre à jour la carte du projet quand un script change")),
+      h("small", {}, "Réécrit seulement la section entre <!-- BLOXFORGE:START --> et <!-- BLOXFORGE:END --> de CLAUDE.md / AGENTS.md, plus .blocforge/project-map.md. Tes notes autour ne sont jamais touchées. Bouton manuel : « Sync AI Context » dans la Carte du jeu ou Ctrl K."),
     ),
     h("label", { class: "toggle" }, notif, h("span", {}, "Notifications Windows quand un agent a fini ou a besoin de toi (si BloxForge n'est pas au premier plan)")),
     h(

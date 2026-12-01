@@ -114,3 +114,12 @@ BloxForge les coordonne pour qu'ils ne se marchent pas dessus :
   d'entrées clavier/souris et ne lance/n'arrête pas le jeu : ce serait sa partie (et perdu à la fin du test).
 - **Compilation** : si `npx rbxtsc` échoue dans un fichier que tu n'as pas modifié, c'est probablement le travail en
   cours d'un autre agent : ne le corrige pas, signale-le simplement.
+
+## Carte du projet (Sync AI Context)
+
+BloxForge tient à jour la section ci-dessous et `.blocforge/project-map.md` (arbre de l'Explorer Studio avec
+attributs et tags) à chaque modification d'un script et après chaque tâche d'agent. Fie-toi à ces chemins plutôt
+qu'à ta mémoire. Ne modifie jamais le texte entre les balises `BLOXFORGE` : il est réécrit automatiquement.
+
+<!-- BLOXFORGE:START -->
+<!-- BLOXFORGE:END -->

@@ -17,6 +17,8 @@ const DEFAULTS = {
   allowPlaytest: false,
   /** À l'ouverture d'un jeu : installe les dépendances si besoin et démarre la sync avec Studio. */
   autoConnectStudio: true,
+  /** Régénère la carte du projet et la section BloxForge de CLAUDE.md / AGENTS.md quand un script change. */
+  autoSyncAiContext: true,
   /** Plugins Studio que les agents peuvent utiliser : [{ name, note }]. */
   studioPlugins: [],
   /** Statistiques d'usage anonymes (voir stats.js). */

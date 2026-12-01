@@ -139,14 +139,22 @@ for _, w in ipairs(game:GetService("PluginGuiService"):GetChildren()) do
 end
 return table.concat(out, "\\n")`;
 
+/** Exécute du Luau (lecture seule de préférence) dans le DataModel d'édition d'un Studio. Retourne le texte renvoyé. */
+async function runLuau(code, studioId, timeout = 15000) {
+  const r = await request("tools/call", { name: "execute_luau", arguments: { code, datamodel_type: "Edit", studio_id: studioId } }, timeout);
+  const text = ((r && r.content) || []).map((c) => c.text || "").join("");
+  if (r && r.isError) throw new Error(text || "Studio a refusé l'exécution.");
+  return text;
+}
+
 async function plugins() {
   const list = await studios();
   const s = list.find((x) => /edit/i.test(x.mode || "")) || list[0];
   if (!s) throw new Error("Roblox Studio n'est pas ouvert (ou son serveur MCP n'est pas activé).");
   if (!/edit/i.test(s.mode || "")) throw new Error("Studio est en test : arrête le jeu puis réessaie.");
-  const r = await request("tools/call", { name: "execute_luau", arguments: { code: LIST_PLUGINS, datamodel_type: "Edit", studio_id: s.id } }, 15000);
-  const text = ((r && r.content) || []).map((c) => c.text || "").join("");
-  if (r && r.isError) throw new Error(text || "Studio a refusé la lecture des plugins.");
+  const text = await runLuau(LIST_PLUGINS, s.id).catch((e) => {
+    throw new Error(e.message || "Studio a refusé la lecture des plugins.");
+  });
   const groups = new Map();
   for (const line of text.split(/\r?\n/)) {
     const [title = "", widget = ""] = line.split("\t");
@@ -159,4 +167,4 @@ async function plugins() {
   return [...groups.entries()].map(([name, windows]) => ({ name, windows })).sort((a, b) => a.name.localeCompare(b.name));
 }
 
-module.exports = { watch, status, stopClient, plugins };
+module.exports = { watch, status, stopClient, plugins, studios, runLuau };

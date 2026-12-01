@@ -16,6 +16,7 @@ et tout reste sur ton ordinateur.
 | **Roblox Studio** | MCP officiel de Studio branché automatiquement. Sync en direct `rbxtsc -w` + Rojo depuis la pastille *Studio*. |
 | **Versions & releases** | Une sauvegarde git après chaque tâche d'agent. Releases pour marquer les mises à jour publiées, retour à une release pour corriger un bug urgent, puis retour au présent. |
 | **Carte du jeu** | Vue radiale des systèmes (déduite du code, ou tenue par les agents dans `.blocforge/map.json`). |
+| **Contexte IA** | *Sync AI Context* (Carte du jeu, `Ctrl K`) : carte exacte du projet pour les agents (`.blocforge/project-map.md` : dossiers Rojo, scripts, Remotes, arbre Explorer Studio avec attributs et tags) et section `<!-- BLOXFORGE:START -->…<!-- BLOXFORGE:END -->` dans `CLAUDE.md` / `AGENTS.md` (règles Luau, chemins exacts) sans toucher aux notes autour. Auto-sync à chaque modification de script et après chaque tâche d'agent. En CLI : `npm run ai-context -- <dossier> [--watch]`. |
 | **Assets** | Galerie des images, sons, musiques, modèles 3D et animations du jeu (`assets/`), avec l'ID Roblox une fois l'asset envoyé. |
 | **Bibliothèque** | Assets partagés entre tous tes jeux (`_Bibliotheque/`), consultables par les agents. |
 | **Notes** | Notes Markdown du jeu (`notes/`), lues et écrites aussi par les agents. |
@@ -65,6 +66,9 @@ src/main/      processus principal Electron
   versions.js    sauvegardes git, releases, retour au présent
   sync.js        rbxtsc -w + rojo serve
   gamemap.js     carte du jeu
+  aicontext.js   carte du projet pour les agents + section BloxForge de CLAUDE.md (sans Electron)
+  studiotree.js  capture de l'Explorer Studio via le MCP (Luau en lecture seule)
+  aisync.js      Sync AI Context : capture + génération, auto-sync (fs.watch)
   assets.js      assets du jeu et Bibliothèque partagée
   notes.js       notes Markdown
   updater.js     mises à jour automatiques (electron-updater, releases GitHub)
