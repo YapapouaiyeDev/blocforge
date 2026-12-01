@@ -25,6 +25,7 @@ const assets = require("./assets");
 const updater = require("./updater");
 const stats = require("./stats");
 const aisync = require("./aisync");
+const { toDisplay } = require("./version");
 const { run, which } = require("./util");
 
 let win = null;
@@ -146,7 +147,7 @@ async function onAgentDone(p, work = {}) {
 }
 
 function registerIpc() {
-  handle("app:info", () => ({ version: app.getVersion(), platform: process.platform }));
+  handle("app:info", () => ({ version: toDisplay(app.getVersion()), platform: process.platform }));
   handle("update:status", () => updater.status());
   handle("update:check", () => updater.check());
   handle("update:install", () => updater.install());

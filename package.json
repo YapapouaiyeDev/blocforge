@@ -1,7 +1,7 @@
 {
   "name": "blocforge",
   "productName": "BloxForge",
-  "version": "0.1.7",
+  "version": "0.1.1705",
   "description": "Créer des jeux Roblox avec ton agent IA — gratuit et open source.",
   "main": "src/main/main.js",
   "license": "MIT",
@@ -73,5 +73,6 @@
     "@xterm/xterm": "^6.0.0",
     "electron-updater": "^6.8.11",
     "node-pty": "^1.1.0"
-  }
+  },
+  "displayVersion": "0.1.7.5"
 }

@@ -6,6 +6,7 @@
  * et installe au prochain redémarrage (ou tout de suite si l'utilisateur le demande).
  */
 const { app } = require("electron");
+const { toDisplay } = require("./version");
 
 const CHECK_EVERY_MS = 4 * 60 * 60 * 1000;
 
@@ -29,10 +30,10 @@ function init(onStatus) {
   updater.autoDownload = true;
   updater.autoInstallOnAppQuit = true;
   updater.on("checking-for-update", () => set({ state: "checking", error: null }));
-  updater.on("update-available", (info) => set({ state: "downloading", version: info.version, progress: 0 }));
+  updater.on("update-available", (info) => set({ state: "downloading", version: toDisplay(info.version), progress: 0 }));
   updater.on("update-not-available", () => set({ state: "latest", version: null }));
   updater.on("download-progress", (p) => set({ state: "downloading", progress: Math.round(p.percent || 0) }));
-  updater.on("update-downloaded", (info) => set({ state: "ready", version: info.version, progress: 100 }));
+  updater.on("update-downloaded", (info) => set({ state: "ready", version: toDisplay(info.version), progress: 100 }));
   updater.on("error", (err) => set({ state: "error", error: (err && err.message ? err.message : String(err)).split("\n")[0] }));
   setTimeout(check, 10 * 1000);
   setInterval(check, CHECK_EVERY_MS);
