@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const fx = require("../mcp/studio/fx");
 
 /**
  * AI Context & Project Map Generator.
@@ -318,6 +319,7 @@ function buildProjectMap(dir, opts = {}) {
     declared: rojo.declared.filter((d) => !REMOTE_CLASSES.includes(d.className)),
     scripts: [...scripts, ...studioModules],
     remotes: remoteList,
+    fx: fx.read(dir),
     tags: Object.fromEntries(Object.entries(tags).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))),
     studio: studio ? { place: studio.place, placeId: studio.placeId, studio: studio.studio, capturedAt: studio.capturedAt, truncated: !!studio.truncated, services: studio.services } : null,
   };
@@ -393,6 +395,38 @@ function scriptsTable(list) {
   );
 }
 
+/** Section « Effets (SFX / VFX) » ajoutée à la carte du projet. */
+function fxSection(map) {
+  const data = map.fx;
+  if (!data) return [];
+  const alerts = data.warnings.filter((w) => w.level !== "info");
+  const identity = data.identity;
+  return [
+    "",
+    "## Effets (SFX / VFX)",
+    "",
+    "Catalogue : `.blocforge/fx.md` (lisible) et `.blocforge/fx.json` (éditable avec l'outil MCP `fx_register`).",
+    `Identité : **${identity.world || "à définir"}** · styles sonores : ${identity.soundStyle.join(", ") || "—"} · palette : ${identity.colors.join(" ") || "—"} · volume maître ${identity.masterVolume}`,
+    "",
+    fx.effectsTable(data),
+    alerts.length ? `\n**${alerts.length} alerte(s) de cohérence** : ${alerts.slice(0, 8).map((a) => a.message).join(" ")}` : "",
+  ];
+}
+
+function fxRules() {
+  return [
+    "### Effets (SFX et VFX) — cohérence maximale",
+    "",
+    "1. **Lis `.blocforge/fx.md` avant de créer un son ou un effet visuel**, et n'utilise que les rôles et volumes du tableau : c'est ce qui empêche les effets de se masquer entre eux.",
+    "2. **Un effet = une entrée** : même `id` pour le son et le VFX, enregistrée avec l'outil MCP `fx_register` (jamais seulement dans un fichier audio). `when` décrit le moment exact dans le jeu.",
+    "3. **Le son et le VFX se déclenchent au même instant**, sur le même objet, avec la même intensité : un impact fort a une explosion forte, une récompense a des étincelles et un son brillant.",
+    "4. **Réutilise avant de générer** : cherche dans `.blocforge/fx.md` et la Bibliothèque un effet ou un son existant qui convient ; copie-le et dis-le, plutôt que d'ajouter un doublon.",
+    "5. **Le VFX a toujours un son** (sauf UI), et suit la palette de l'identité. Pas de particules opaques plein écran, pas plus de 1 s pour un effet ponctuel.",
+    "6. **Directives `@`** : pour appliquer un effet dans Studio, écris `-- @vfx sparkle at=Workspace.Coin sound_id=…` (ou `-- @sound`, `-- @plugin`) dans un script, puis exécute-les avec l'outil MCP `run_directives`. Ouvre le jeu, lis la console, vérifie visuellement, et rends compte honnêtement.",
+    "7. **Nommage** : fichiers en anglais, minuscules, snake_case (`coin_pickup.ogg`), variantes `_1` à `_3`. Rien de tout cela ne doit écraser un effet existant.",
+  ].join("\n");
+}
+
 function renderProjectMapMd(map) {
   const parts = [
     `# Carte du projet — ${map.project.name}`,
@@ -413,6 +447,7 @@ function renderProjectMapMd(map) {
     "## Scripts",
     "",
     scriptsTable(map.scripts),
+    ...fxSection(map),
   ];
   if (map.declared.length) {
     parts.push("", "## Instances déclarées dans default.project.json", "", table(["Chemin Studio", "Classe"], map.declared.map((d) => [`\`${d.instance}\``, d.className])));
@@ -502,7 +537,14 @@ function renderClaudeBlock(map) {
     moreMods ? `\n… et ${moreMods} autre(s) : voir \`.blocforge/project-map.md\`.` : null,
     tags.length ? `\n### Tags CollectionService\n\n${tags.slice(0, 40).map(([t, n]) => `\`${t}\` (${n})`).join(" · ")}` : null,
     "",
+    "### Effets (SFX / VFX) enregistrés",
+    "",
+    map.fx ? fx.effectsTable({ ...map.fx, effects: map.fx.effects.slice(0, 40) }) : "_(catalogue indisponible)_",
+    map.fx && map.fx.effects.length > 40 ? `\n… et ${map.fx.effects.length - 40} autre(s) : voir \`.blocforge/fx.md\`.` : null,
+    "",
     rules(map),
+    "",
+    fxRules(),
   ]
     .filter((l) => l !== null)
     .join("\n");
@@ -540,6 +582,12 @@ function sync(dir, opts = {}) {
   const map = buildProjectMap(dir, { ...opts, studio });
   const written = [];
   const errors = [];
+  // Catalogue des effets (SFX / VFX) à jour avant la carte : les agents lisent `.blocforge/fx.md`.
+  try {
+    written.push(...fx.sync(dir).written);
+  } catch (err) {
+    errors.push(`fx : ${err.message}`);
+  }
   if (writeIfChanged(path.join(dir, MAP_JSON), JSON.stringify(map, null, 1) + "\n")) written.push(posix(MAP_JSON));
   if (writeIfChanged(path.join(dir, MAP_MD), renderProjectMapMd(map))) written.push(posix(MAP_MD));
   const inner = renderClaudeBlock(map);
@@ -560,6 +608,8 @@ function sync(dir, opts = {}) {
       scripts: map.scripts.filter((s) => s.className !== "ModuleScript").length,
       modules: map.scripts.filter((s) => s.className === "ModuleScript").length,
       remotes: map.remotes.length,
+      effects: map.fx ? map.fx.effects.length : 0,
+      fxWarnings: map.fx ? map.fx.warnings.filter((w) => w.level !== "info").length : 0,
       tags: Object.keys(map.tags).length,
       studio: map.studio ? { place: map.studio.place, capturedAt: map.studio.capturedAt } : null,
     },

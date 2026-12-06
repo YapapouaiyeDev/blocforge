@@ -89,6 +89,10 @@ contextBridge.exposeInMainWorld("bf", {
     import: (p) => call("assets:import", p),
     toLibrary: (p, rel) => call("assets:toLibrary", p, rel),
   },
+  fx: {
+    catalog: (p) => call("fx:catalog", p),
+    sync: (p) => call("fx:sync", p),
+  },
   library: {
     list: () => call("library:list"),
     import: (category) => call("library:import", category),

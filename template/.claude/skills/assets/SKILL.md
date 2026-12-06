@@ -21,7 +21,9 @@ Le mode d'assets choisi dans BloxForge est indiqué dans tes instructions de ses
 - Vérifie l'échelle après insertion (personnage ≈ 5 studs).
 
 ## Sons et icônes
-- Sons : cherche dans le Creator Store (catégorie Audio) ; volume 0.3–0.6, `SoundService` pour les sons d'UI.
+- Sons : cherche dans le Creator Store (catégorie Audio). Pour un son **du jeu** (ramassage, impact, récompense),
+suis `.claude/skills/fx/SKILL.md` et le catalogue `.blocforge/fx.md` : même `id`, même rôle et même volume que
+le VFX associé, volume 0.3–0.6, `SoundService` pour les sons d'UI.
 - Icônes d'UI : images du Creator Store (`rbxassetid://…`) ou formes simples en UI (cadres arrondis + texte/emoji).
 
 ## Règles

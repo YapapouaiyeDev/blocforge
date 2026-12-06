@@ -439,6 +439,7 @@ function renderToolbar() {
     tool("mygame", "gamepad", "Mon jeu", () => setView("mygame"), { active: ps.view === "mygame" }),
     tool("assets", "image", "Assets", () => setView("assets"), { active: ps.view === "assets" }),
     tool("sound", "volume", "Son", () => openSoundMaker(ps), { title: "Créer un son avec un agent", on: ps.view === "assets" && ps.soundOpen }),
+    tool("fx", "sparkles", "Effet", () => openFxMaker(ps), { title: "Créer un effet visuel lié aux sons du jeu", on: ps.view === "assets" && ps.fxOpen }),
     tool("notes", "note", "Notes", () => toggleNotes(), { on: ps.notesOpen }),
     tool("term", "terminal", "", () => addAgent(ps, "shell"), { title: "Ouvrir un terminal" }),
     h("span", { class: "tool-sep" }),

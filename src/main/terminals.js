@@ -8,13 +8,14 @@ const { which, childEnv, readJson, writeJson, isWin } = require("./util");
 
 /**
  * Agents = vrais terminaux (node-pty) dans lesquels tournent les CLIs officielles
- * (Claude Code, Antigravity, Codex, OpenCode…). Chaque projet a des « sessions »
+ * (Claude Code, Freebuff, Antigravity, Codex, OpenCode…). Chaque projet a des « sessions »
  * (onglets) contenant des panneaux. Les sessions Claude Code sont reprises après
  * une pause ou un redémarrage de l'app (--resume).
  */
 
 const AGENT_TYPES = {
   claude: { label: "Claude Code", cmd: "claude", color: "#e8773a", resumable: true },
+  freebuff: { label: "Freebuff", cmd: "freebuff", color: "#4ecdc4" },
   antigravity: { label: "Antigravity", cmd: "agy", color: "#5b8def" },
   codex: { label: "Codex", cmd: "codex", color: "#9aa4ff" },
   opencode: { label: "OpenCode", cmd: "opencode", color: "#c9c9c9" },
@@ -168,6 +169,12 @@ function commandFor(p, initialPrompt) {
     if (s.permissionMode === "bypassPermissions") args.push("--dangerously-skip-permissions");
     else if (s.permissionMode === "acceptEdits") args.push("--mode", "accept-edits");
     if (initialPrompt) args.push("-i", initialPrompt);
+  } else if (p.type === "freebuff") {
+    // Freebuff lit ses serveurs MCP dans .agents/mcp.json et ne charge ce dossier qu'après
+    // approbation : sans ce drapeau il n'a aucun outil Roblox Studio (fx_register,
+    // run_directives), donc il ne peut créer ni son ni effet. BloxForge écrit ce fichier
+    // lui-même, comme .mcp.json pour Claude Code : il l'approuve.
+    if (fs.existsSync(path.join(p.project, ".agents", "mcp.json"))) args.push("--trust-agents");
   } else if (p.type === "codex" && initialPrompt) {
     args.push(initialPrompt);
   } else if (p.type === "opencode") {
@@ -271,23 +278,107 @@ function spawnPane(p, initialPrompt) {
   update(p);
 }
 
-/** Agents sans option de prompt au lancement : on tape le prompt une fois leur interface affichée. */
-const TYPED_PROMPT = new Set(["grok"]);
+/**
+ * Agents sans option de prompt au lancement : on tape le prompt une fois leur interface affichée.
+ * Freebuff télécharge son binaire (~47 Mo) à son premier lancement : tant que sa sortie bouge, on
+ * attend qu'elle se calme au lieu de taper au bout de 20 s dans l'écran de téléchargement.
+ */
+const TYPED_PROMPT = new Set(["grok", "freebuff"]);
+const TYPED_PROMPT_MAX = { freebuff: 120_000, default: 20_000 };
+// Ce que l'interface affiche quand elle attend vraiment une saisie. Les écrans de démarrage
+// (bannière, connexion, première ouverture) s'affichent puis se taisent sans être prêts :
+// ce qu'on écrit à ce moment-là est avalé par le terminal et le prompt n'arrive jamais.
+const READY_HINTS = { freebuff: /coding task|try one of these/i };
+const ANSI = /[\u001b\u009b][[\]()#;?]*(?:(?:\d{1,4}(?:;\d{0,4})*)?[\dA-PR-TZcf-nq-uy=><~]|(?:[^\u0007\u001b]*)(?:\u0007|\u001b\\))/g;
+const letters = (s) => s.replace(ANSI, "").replace(/[^0-9a-z\u00c0-\u024f]+/gi, "").toLowerCase();
+
+/** Le texte tapé est-il bien arrivé dans le champ (l'interface réaffiche ce qu'elle reçoit) ? */
+function typedVisible(p, text) {
+  const needle = letters(text).slice(-20);
+  return needle.length >= 10 && letters(p.buffer.slice(-120000)).includes(needle);
+}
 
 function typeWhenReady(p, proc, text) {
   const started = Date.now();
+  const max = TYPED_PROMPT_MAX[p.type] || TYPED_PROMPT_MAX.default;
+  const hint = READY_HINTS[p.type];
+  // On ne vérifie l'écho que pour les interfaces qu'on sait reconnaître (Freebuff, mesuré) :
+  // ailleurs, on garde l'envoi simple plutôt que de risquer de taper deux fois le prompt.
+  const verify = !!hint;
   let last = Date.now();
   let seen = false;
   const sub = proc.onData(() => ((seen = true), (last = Date.now())));
+  const ready = () => {
+    const elapsed = Date.now() - started;
+    if (hint && hint.test(letters(p.buffer.slice(-8000)))) return true;
+    return (seen && Date.now() - last > 2500 && elapsed > 4000) || (!seen && elapsed > 25000) || elapsed > max;
+  };
   const timer = setInterval(() => {
     if (p.proc !== proc) return stop();
-    const quiet = Date.now() - last > 1500;
-    if ((seen && quiet) || Date.now() - started > 20000) {
-      stop();
-      proc.write(text);
-      setTimeout(() => p.proc === proc && proc.write("\r"), 400);
-    }
-  }, 300);
+    if (!ready()) return;
+    stop();
+    // L'interface affiche son écran d'accueil avant d'écouter son clavier : on la laisse finir
+    // de s'initialiser, sinon la saisie est effacée au premier redessin.
+    setTimeout(() => send(1), 1200);
+  }, 250);
+
+  /**
+   * Tape le prompt puis Entrée, et vérifie chaque étape. Envoyer les touches à l'aveugle donnait
+   * un prompt qui restait dans le champ sans jamais partir (ou n'y arrivait pas du tout) : le
+   * texte est écrit par morceaux et on attend que le champ l'affiche avant d'appuyer sur Entrée.
+   * L'interface redessine avec du retard sur un gros prompt : on la laisse rattraper.
+   */
+  function send(attempt) {
+    if (p.proc !== proc) return;
+    const chunk = 200;
+    let at = 0;
+    const feed = () => {
+      if (p.proc !== proc) return;
+      if (at < text.length) {
+        proc.write(text.slice(at, at + chunk));
+        at += chunk;
+        setTimeout(feed, 20);
+        return;
+      }
+      // Un prompt très court ne peut pas être reconnu dans le rendu : on n'attend pas l'écho.
+      if (!verify || letters(text).length < 10) return setTimeout(() => proc.write("\r"), 1000);
+      waitEcho(attempt);
+    };
+    feed();
+  }
+
+  /** Le champ redessine avec du retard sur un gros prompt : on attend qu'il l'affiche. */
+  function waitEcho(attempt) {
+    const deadline = Date.now() + 12000;
+    const timer = setInterval(() => {
+      if (p.proc !== proc) return clearInterval(timer);
+      if (typedVisible(p, text)) {
+        clearInterval(timer);
+        return submit(attempt, 1);
+      }
+      if (Date.now() < deadline) return;
+      clearInterval(timer);
+      if (attempt < 3) send(attempt + 1); // saisie avalée par l'interface : on la refait
+    }, 300);
+  }
+
+  /**
+   * Entrée, vérifiée : sans nouvelle sortie du terminal, la touche n'a pas été prise en compte
+   * (l'agent démarre son rendu dès qu'il reçoit le message). Si le champ s'est vidé avant, le
+   * prompt a été perdu : on le retape.
+   */
+  function submit(attempt, tries) {
+    if (p.proc !== proc) return;
+    const before = p.buffer.length;
+    proc.write("\r");
+    setTimeout(() => {
+      if (p.proc !== proc) return;
+      if (p.buffer.length - before > 100) return;
+      if (typedVisible(p, text) && tries < 3) return submit(attempt, tries + 1);
+      if (attempt < 3) return send(attempt + 1);
+    }, 3000);
+  }
+
   function stop() {
     clearInterval(timer);
     sub.dispose();
@@ -295,7 +386,7 @@ function typeWhenReady(p, proc, text) {
 }
 
 const OSC_TITLE =/\x1b\][02];([^\x07\x1b]*)(?:\x07|\x1b\\)/g;
-const GENERIC_TITLE = /^((windows )?powershell.*|claude( code)?|codex|antigravity|agy|opencode|cmd|node|administrator.*|.*\\.*|.*\.(exe|cmd|bat))$/i;
+const GENERIC_TITLE = /^((windows )?powershell.*|claude( code)?|codex|antigravity|agy|opencode|freebuff( cli)?|cmd|node|administrator.*|.*\\.*|.*\.(exe|cmd|bat))$/i;
 
 function onData(p, data) {
   // Titre du terminal (Claude Code y met le sujet de la tâche en cours).
@@ -357,11 +448,16 @@ function create(dir, { type = "claude", session = "s1", prompt = "", title = "" 
   const num = Math.max(0, ...st.order.map((id) => panes.get(id)).filter((p) => p && p.type === type).map((p) => p.num)) + 1;
   const p = makePane(dir, { type, session, num, title });
   st.order.push(p.id);
-  let first = prompt ? String(prompt).replace(/[\r\n]+/g, " ").slice(0, 4000) : "";
+  // Les prompts des créateurs de son et d'effet font 4 200 à 4 600 caractères (catalogue du jeu
+  // inclus) : coupés à 4 000, ils perdaient les dernières étapes (fx_register, brancher le son)
+  // et l'agent ne finissait pas le travail. Les agents dont le prompt est tapé n'ont pas la
+  // limite de ligne de commande de Windows (environ 8 000) ; les autres restent à 6 000.
+  const promptMax = TYPED_PROMPT.has(type) ? 12000 : 6000;
+  let first = prompt ? String(prompt).replace(/[\r\n]+/g, " ").slice(0, promptMax) : "";
   // Les agents sans hooks ne peuvent pas être bloqués : on leur rappelle la consigne dans le prompt.
   if (first && type !== "claude" && type !== "shell" && !coord.playtestAllowed()) first += ` (Consigne BloxForge : ${coord.PLAYTEST_OFF_SHORT})`;
   if (first && type !== "claude" && type !== "shell" && coord.userPlaying()) first += ` (En ce moment : ${coord.USER_PLAY_LINE()})`;
-  // OpenCode, Codex… n'ont pas de contexte ajouté à chaque message : les plugins autorisés vont dans le prompt.
+  // Freebuff, OpenCode, Codex… n'ont pas de contexte ajouté à chaque message : les plugins autorisés vont dans le prompt.
   if (first && !["claude", "antigravity", "shell"].includes(type) && coord.pluginsText()) first += ` (${coord.pluginsText().replace(/\n/g, " ")})`;
   spawnPane(p, first);
   persist(dir);

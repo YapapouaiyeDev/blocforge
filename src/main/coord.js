@@ -14,7 +14,7 @@ const { writeJson } = require("./util");
  *   sauvegarde automatique ne contienne que ses changements.
  *
  * L'état est aussi écrit dans .blocforge/agents.json pour les agents sans hooks
- * (Antigravity, Codex, OpenCode), qui le lisent grâce aux consignes d'AGENTS.md.
+ * (Freebuff, Antigravity, Codex, OpenCode), qui le lisent grâce aux consignes d'AGENTS.md.
  */
 
 const EDIT_TOOLS = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]);
@@ -132,7 +132,9 @@ function resourceOf(project, tool, input) {
 /* ---------- l'utilisateur teste lui-même le jeu dans Studio ---------- */
 let userPlay = { playing: false, place: null };
 // Outils Studio qui ne font que lire : permis pendant le test de l'utilisateur.
-const STUDIO_READONLY = /__(search_game_tree|inspect_instance|script_read|script_grep|script_search|get_console_output|get_studio_state|list_roblox_studios|list_roblox_skills|get_roblox_skill|list_plugin_actions|search_asset|http_get|wait_job_finished|store_image|screen_capture|submit_feedback)$/;
+const STUDIO_READONLY = /__(search_game_tree|inspect_instance|script_read|script_grep|script_search|get_console_output|get_studio_state|list_roblox_studios|list_roblox_skills|get_roblox_skill|list_plugin_actions|search_asset|http_get|wait_job_finished|store_image|screen_capture|submit_feedback|studio_status|get_tree|find_instances|get_properties|get_selection|list_scripts|read_script|grep_scripts|get_camera|list_studio_plugins|plugin_windows|reload_custom_tools)$/;
+// Les deux serveurs MCP Roblox : le MCP officiel de Studio et celui de BloxForge (plugin + pont local).
+const STUDIO_MCP = /^mcp__.*(roblox|bloxforge-studio)__/i;
 
 function setUserPlay(s) {
   userPlay = { playing: !!(s && s.playing), place: (s && s.place) || null };
@@ -149,7 +151,7 @@ const USER_PLAY_LINE = () =>
   `L'utilisateur est en train de tester le jeu dans Roblox Studio${userPlay.place ? ` (${userPlay.place})` : ""}. Continue à coder dans les fichiers du projet (tes changements arriveront dans Studio et il les verra à son prochain test), mais pendant son test : n'utilise que les outils Studio qui lisent (console, arborescence, lecture de scripts), ne modifie pas la scène ni les scripts dans Studio, n'envoie pas d'entrées clavier/souris et ne lance/n'arrête pas le jeu.`;
 
 function userPlayBlock(tool) {
-  if (!userPlaying() || !/^mcp__.*roblox.*__/i.test(tool || "") || STUDIO_READONLY.test(tool)) return null;
+  if (!userPlaying() || !STUDIO_MCP.test(tool || "") || STUDIO_READONLY.test(tool)) return null;
   if (/start_stop_play$/.test(tool))
     return `L'utilisateur est en train de tester le jeu dans Studio : ne lance pas et n'arrête pas le jeu, c'est sa partie. Continue à coder dans les fichiers ; BloxForge te préviendra quand il aura fini.`;
   return `L'utilisateur est en train de tester le jeu dans Studio : cette action modifierait sa partie en cours (et serait perdue à la fin du test). Ne touche pas à Studio pour l'instant : continue à coder dans les fichiers du projet, et refais cette action quand BloxForge te dira que son test est fini.`;
@@ -325,7 +327,7 @@ function pluginsText() {
   return [
     "Plugins Roblox Studio que l'utilisateur te permet d'utiliser pour finir ta tâche (n'utilise pas les autres) :",
     ...list.map((x) => `- ${x.name}${x.note ? ` : ${x.note}` : ""}`),
-    'Comment t\'en servir (outil execute_luau, datamodel Edit) : ouvre sa fenêtre en mettant Enabled = true sur le widget de game:GetService("PluginGuiService") dont le Title commence par son nom ; lis ce qu\'elle affiche (GetDescendants, propriétés Text) ; travaille aussi sur ce que le plugin crée dans la scène. Tu ne peux pas cliquer dans un plugin : si un clic est nécessaire, ouvre la fenêtre et demande à l\'utilisateur exactement sur quoi cliquer, puis vérifie le résultat. Referme les fenêtres que tu as ouvertes.',
+    'Comment t\'en servir : le plus simple est une directive dans un script du projet — \`-- @plugin "Nom du plugin" open\` (ou close, toggle, list) pour ouvrir/fermer sa fenêtre, \`-- @plugin "Nom du plugin" set Chemin/Du/Controle=64\` pour remplir ses champs — puis exécute-la avec l\'outil MCP run_directives. Sinon, outil execute_luau : ouvre sa fenêtre en mettant Enabled = true sur le widget de game:GetService("PluginGuiService") dont le Title commence par son nom ; lis ce qu\'elle affiche (GetDescendants, propriétés Text) ; travaille aussi sur ce que le plugin crée dans la scène. Tu ne peux pas cliquer dans un plugin : si un clic est nécessaire, ouvre la fenêtre et demande à l\'utilisateur exactement sur quoi cliquer, puis vérifie le résultat. Referme les fenêtres que tu as ouvertes.',
   ].join("\n");
 }
 

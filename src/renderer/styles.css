@@ -492,6 +492,9 @@ dialog::backdrop { background: rgba(5, 4, 3, 0.6); }
 .chip.ghost { border-style: dashed; }
 .sound-prompt-wrap { margin: 10px 0 4px; }
 .sound-prompt { width: 100%; font-size: 12px; line-height: 1.5; }
+.fx-summary { display: flex; align-items: center; gap: 8px; margin: -2px 0 10px; font-size: 12px; min-height: 18px; }
+.fx-warn { display: inline-flex; color: var(--warn); }
+.width-full { width: 100%; }
 .sound-actions { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 .sound-opts { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .sound-opt { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }

@@ -2,13 +2,13 @@
 window.BF_DOCS = `# Documentation BloxForge
 
 BloxForge est une application **gratuite et open source** pour créer des jeux Roblox avec tes agents IA.
-Tu utilises tes propres abonnements (Claude, ChatGPT, Google…) : rien n'est revendu, rien ne passe par un serveur BloxForge.
+Tu utilises tes propres abonnements (Claude, ChatGPT, Google…), ou Freebuff, gratuit : rien n'est revendu, rien ne passe par un serveur BloxForge.
 
 ## Le principe
 
 - Tes jeux sont des projets sur ton PC, écrits en **TypeScript** (roblox-ts). Le compilateur refuse le code faux : les agents voient l'erreur et la corrigent, et seul le code qui compile arrive dans Studio.
 - Les agents **codent directement sur ta machine**, donc plusieurs agents peuvent travailler en même temps sur des tâches différentes.
-- Pour la construction, les playtests et les captures, ils pilotent **Roblox Studio** via son serveur MCP officiel. Si plusieurs agents veulent Studio en même temps, ils attendent leur tour.
+- Pour la construction, les playtests et les captures, ils pilotent **Roblox Studio** via le **MCP BloxForge** (un plugin installé dans Studio). Si plusieurs agents veulent Studio en même temps, ils attendent leur tour. Le serveur MCP officiel de Studio reste disponible : Réglages → MCP Studio.
 
 ## La barre du haut
 
@@ -27,9 +27,10 @@ Tu utilises tes propres abonnements (Claude, ChatGPT, Google…) : rien n'est re
 | Studio | Connexion à Roblox Studio (compilation + Rojo). |
 | Mon jeu | Infos du jeu et services : analytics, miniatures, wiki GitBook, publication. |
 | Assets | Tout ce que les agents ont créé pour ce jeu. |
-| Son | Décris un son (quoi, dans quel contexte, style, durée) : BloxForge écrit le prompt et un nouvel agent le génère dans assets/sounds. |
+| Son | Décris un son (quoi, dans quel contexte, style, durée) : BloxForge écrit le prompt et un nouvel agent le génère dans assets/sounds, au bon rôle et au bon volume. |
+| Effet | Décris un effet visuel : il est construit autour d'un son déjà là (même rôle, même volume), donc l'image et le son tombent ensemble. |
 | Notes | Tes notes et celles des agents (dossier notes/). |
-| Ajouter un agent | Claude Code, Antigravity, Codex, OpenCode… en un clic (ou un raccourci clavier). |
+| Ajouter un agent | Claude Code, Freebuff, Antigravity, Codex, OpenCode… en un clic (ou un raccourci clavier). |
 | Pause | Met tous les agents du jeu en pause ; « Reprendre » relance les conversations là où elles étaient. |
 
 ## Raccourcis
@@ -64,6 +65,24 @@ Pour que les agents n'inventent pas de chemins, BloxForge leur donne une carte e
 
 La carte se met à jour toute seule quand un script change et après chaque tâche d'agent (réglage *Auto-sync CLAUDE.md on save*). Bouton manuel : **Sync AI Context** dans la Carte du jeu, ou \`Ctrl K\`. Roblox Studio doit être ouvert sur le jeu pour capturer l'Explorer ; sinon la dernière capture est gardée.
 
+## Effets cohérents (SFX et VFX)
+
+Tous les sons et effets visuels du jeu passent par un seul catalogue, \`.blocforge/fx.md\` (le \`.json\` à côté est sa version éditable). Il retient :
+
+- l'**identité** du jeu (univers, style sonore, palette de couleurs des VFX) ;
+- pour chaque moment, un **effet** avec un identifiant unique, un **rôle** (action, récompense, impact, danger, interface, ambiance), son **son** et son **VFX** ;
+- les **volumes** et zones de fréquences de chaque rôle, pour que les sons ne se masquent jamais ;
+- les **alertes** : son sans effet, VFX sans son, volume hors rôle, fichier sans ID Roblox…
+
+Les agents lisent ce catalogue avant de créer un son ou un effet, et l'enregistrent après (outil MCP \`fx_register\`). Un effet de gameplay a toujours les deux : l'image et le son du même instant. Pour appliquer un effet dans Studio, une ligne dans un script suffit :
+
+\`\`\`lua
+-- @vfx sparkle at=Workspace.Coin sound=coin_pickup color=#ffcc33 intensity=0.6
+-- @plugin "Particle Studio" open
+\`\`\`
+
+L'agent exécute ces directives avec l'outil \`run_directives\` : le plugin BloxForge construit le VFX et joue le son au même endroit. \`@plugin\` ouvre la fenêtre d'un plugin installé ou remplit ses champs (Roblox n'autorise pas à cliquer à ta place).
+
 ## Générer des images, des sons et des modèles 3D
 
 Claude ne génère pas d'images lui-même. Plusieurs options gratuites ou incluses dans tes abonnements :
@@ -81,5 +100,5 @@ Claude ne génère pas d'images lui-même. Plusieurs options gratuites ou inclus
 
 **Mes agents ont disparu après un redémarrage ?** Ils sont en pause : clique **Reprendre**. Les conversations Claude Code reprennent où elles s'étaient arrêtées.
 
-**C'est vraiment gratuit ?** Oui. Tu paies uniquement ton abonnement IA si tu en as un.
+**C'est vraiment gratuit ?** Oui. Tu paies uniquement ton abonnement IA si tu en as un (ou rien du tout avec Freebuff).
 `;

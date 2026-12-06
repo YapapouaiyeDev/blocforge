@@ -310,7 +310,7 @@ function renderAssets(ps) {
   const filters = h("div", { class: "filters" });
   const maker = h("div", { class: "sound-maker-slot" });
   let all = [];
-  const drawMaker = () => maker.replaceChildren(ps.soundOpen ? renderSoundMaker(ps) : "");
+  const drawMaker = () => maker.replaceChildren(ps.soundOpen ? renderSoundMaker(ps) : ps.fxOpen ? renderFxMaker(ps) : "");
   ps.redrawAssets = () => (drawMaker(), draw(), renderToolbar());
   const draw = () => {
     filters.replaceChildren(
@@ -320,6 +320,7 @@ function renderAssets(ps) {
       }),
       h("span", { class: "spacer" }),
       !ps.soundOpen ? h("button", { class: "btn small primary", onclick: () => openSoundMaker(ps) }, icon("volume", 13), "Créer un son") : null,
+      !ps.fxOpen ? h("button", { class: "btn small primary", onclick: () => openFxMaker(ps) }, icon("sparkles", 13), "Créer un effet") : null,
       h("button", { class: "btn small", onclick: async () => ((await safe(() => bf.assets.import(ps.path))) ? reload() : null) }, icon("upload", 13), "Importer"),
       h("button", { class: "btn small ghost", onclick: () => bf.projects.reveal(ps.path, "assets") }, icon("folder", 13), "Dossier"),
     );
@@ -342,6 +343,7 @@ function renderAssets(ps) {
             ...[
               "Génère 6 icônes de graines style cartoon (PNG fond transparent, contour noir) dans assets/images",
               "Trouve des sons de clic, d'achat et de victoire libres de droits et range-les dans assets/sounds",
+              "Crée un effet d'étincelles quand le joueur ramasse une pièce, avec un son assorti (VFX + SFX)",
               "Crée un modèle 3D simple de coffre au trésor avec Blender en mode headless (si installé) dans assets/models",
             ].map((p) => h("button", { class: "chip", onclick: () => launchMission(ps, p, "Assets") }, icon("sparkles", 13), p.split(" (")[0].split(" dans ")[0])),
           ),
@@ -404,7 +406,7 @@ function renderAssets(ps) {
   // est en cours, on regarde régulièrement si de nouveaux fichiers sont arrivés.
   const poll = setInterval(async () => {
     if (!gridBox.isConnected) return clearInterval(poll);
-    const jobs = (ps.soundJobs || []).filter((j) => {
+    const jobs = [...(ps.soundJobs || []), ...(ps.fxJobs || [])].filter((j) => {
       const p = ps.panes.get(j.pane);
       return p && p.status === "running";
     });
@@ -424,6 +426,7 @@ function renderAssets(ps) {
 /** Ouvre le créateur de sons en haut de la page Assets. */
 function openSoundMaker(ps) {
   ps.soundOpen = true;
+  ps.fxOpen = false;
   if (ps.assetFilter !== "sound" && ps.assetFilter !== "music") ps.assetFilter = "sound";
   if (ps.view === "assets" && ps.redrawAssets) ps.redrawAssets();
   else setView("assets");
@@ -748,7 +751,7 @@ function launchService(ps, id, s) {
 function renderService(ps, s) {
   const page = h("div", { class: "page narrow" });
   page.append(
-    h("div", { class: "row", style: { gap: "14px", marginBottom: "16px" } }, h("div", { class: "service" }, h("div", { class: "ico" }, icon(s.icon, 22))), h("div", {}, h("h1", { style: { margin: 0 } }, s.title), h("div", { class: "faint" }, "Fait par tes agents, avec ton abonnement — rien à payer en plus."))),
+    h("div", { class: "row", style: { gap: "14px", marginBottom: "16px" } }, h("div", { class: "service" }, h("div", { class: "ico" }, icon(s.icon, 22))), h("div", {}, h("h1", { style: { margin: 0 } }, s.title), h("div", { class: "faint" }, "Fait par tes agents — rien à payer en plus."))),
     h("p", { class: "lead" }, s.lead),
     h("div", { class: "card service" }, h("b", {}, "Ce que l'agent va faire"), h("ul", {}, ...s.points.map((p) => h("li", {}, p)))),
     h(

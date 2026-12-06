@@ -15,6 +15,8 @@ const DEFAULTS = {
   fontSize: 13,
   /** Les agents peuvent-ils lancer le jeu (playtest) dans Roblox Studio ? Désactivé par défaut. */
   allowPlaytest: false,
+  /** Serveur MCP qui pilote Studio : "bloxforge" (plugin maison, par défaut) ou "official" (MCP de Roblox Studio). */
+  studioMcp: "bloxforge",
   /** À l'ouverture d'un jeu : installe les dépendances si besoin et démarre la sync avec Studio. */
   autoConnectStudio: true,
   /** Régénère la carte du projet et la section BloxForge de CLAUDE.md / AGENTS.md quand un script change. */

@@ -88,7 +88,7 @@ function renderLauncher(ps) {
       "div",
       { class: "launcher" },
       h("h1", {}, "Lance tes agents"),
-      h("p", { class: "lead" }, "Chaque agent travaille dans son propre terminal, en parallèle, sur le code de ", h("b", {}, (ps.meta && ps.meta.name) || "ton jeu"), ". Ils utilisent tes abonnements IA."),
+      h("p", { class: "lead" }, "Chaque agent travaille dans son propre terminal, en parallèle, sur le code de ", h("b", {}, (ps.meta && ps.meta.name) || "ton jeu"), ". Ils utilisent tes abonnements IA — ou Freebuff, gratuit."),
       h("div", { class: "row", style: { marginBottom: "18px" } }, input, h("button", { class: "btn primary big", onclick: launch }, icon("play", 14), "Lancer")),
       h("div", { class: "chips", style: { marginBottom: "28px", justifyContent: "center" } }, ...SUGGESTIONS.map((s) => h("button", { class: "chip", onclick: () => addAgent(ps, defaultAgentType(), { prompt: s }) }, icon("sparkles", 13), s))),
       h("div", { class: "agent-cards" }, ...installed.map((t) => agentCard(ps, t)), agentCard(ps, state.agentTypes.find((t) => t.id === "shell") || { id: "shell", label: "Terminal", color: "#8f8a84", installed: true })),
@@ -111,6 +111,7 @@ function renderLauncher(ps) {
 
 const AGENT_DESC = {
   claude: "Recommandé · abonnement Claude",
+  freebuff: "Gratuit, sans abonnement",
   codex: "Abonnement ChatGPT",
   antigravity: "Compte Google",
   opencode: "Tous fournisseurs, API",
@@ -164,7 +165,7 @@ function paneRoot(ps, info) {
       { class: "acts" },
       h("button", { class: "iconbtn", title: "Mentionner un asset ou une note", onclick: (e) => (e.stopPropagation(), mentionMenu(e.currentTarget, ps, info.id)) }, icon("at", 14)),
       btnMax,
-      h("button", { class: "iconbtn", title: "Redémarrer (la conversation Claude reprend)", onclick: (e) => (e.stopPropagation(), restartPane(info.id)) }, icon("refresh", 14)),
+      h("button", { class: "iconbtn", title: "Redémarrer l'agent", onclick: (e) => (e.stopPropagation(), restartPane(info.id)) }, icon("refresh", 14)),
       h("button", { class: "iconbtn", title: "Agrandir le texte", onclick: (e) => (e.stopPropagation(), zoomPane(info.id, +1)) }, icon("zoomIn", 14)),
       h("button", { class: "iconbtn", title: "Réduire le texte", onclick: (e) => (e.stopPropagation(), zoomPane(info.id, -1)) }, icon("zoomOut", 14)),
       h("button", { class: "iconbtn", title: "Fermer l'agent", onclick: (e) => (e.stopPropagation(), closePane(ps, info.id)) }, icon("close", 14)),
@@ -525,10 +526,12 @@ function onTermEvent(ev) {
       renderTabs();
       if (state.active === ps.path) renderToolbar();
     }
-    // Un agent du créateur de sons a fini : on met à jour la page Assets.
-    if (ps.soundJobs && ps.soundJobs.some((j) => j.pane === info.id) && state.active === ps.path && ps.view === "assets") {
+    // Un agent du créateur de sons ou d'effets a fini : on met à jour la page Assets.
+    const makerJob = ((ps.soundJobs || []).some((j) => j.pane === info.id) ? "sound" : null) || ((ps.fxJobs || []).some((j) => j.pane === info.id) ? "fx" : null);
+    if (makerJob && state.active === ps.path && ps.view === "assets") {
       if (prev && prev.busy && !info.busy && ps.reloadAssets) ps.reloadAssets();
       if (ps.refreshSoundJobs) ps.refreshSoundJobs();
+      if (ps.refreshFxJobs) ps.refreshFxJobs();
     }
     return;
   }
@@ -562,7 +565,7 @@ function onTermEvent(ev) {
       toast(`${p.label} #${p.num} voulait lancer le jeu : c'est désactivé dans les Réglages. Il vérifie son travail autrement.`, "info", 6000);
       return;
     }
-    const by = (ev.reason.match(/(?:par|pour|tour de) ((?:Claude Code|Antigravity|Codex|OpenCode|Grok CLI|Qwen Code|Terminal) #\d+)/) || [])[1];
+    const by = (ev.reason.match(/(?:par|pour|tour de) ((?:Claude Code|Freebuff|Antigravity|Codex|OpenCode|Grok CLI|Qwen Code|Terminal) #\d+)/) || [])[1];
     const pos = (ev.reason.match(/n°(\d+) dans la file/) || [])[1];
     let detail;
     if (/c'est au tour de/.test(ev.reason)) detail = `Studio est réservé à ${by || "l'agent suivant"}, qui attendait avant lui`;

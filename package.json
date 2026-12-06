@@ -1,7 +1,7 @@
 {
   "name": "blocforge",
   "productName": "BloxForge",
-  "version": "0.1.1705",
+  "version": "0.1.1800",
   "description": "Créer des jeux Roblox avec ton agent IA — gratuit et open source.",
   "main": "src/main/main.js",
   "license": "MIT",
@@ -14,7 +14,7 @@
     "dist:mac": "electron-builder --mac --arm64 --publish never"
   },
   "devDependencies": {
-    "electron": "^45.5.0",
+    "electron": "^45.6.1",
     "electron-builder": "^26.18.0"
   },
   "build": {
@@ -32,7 +32,8 @@
     ],
     "asarUnpack": [
       "node_modules/node-pty/**/*",
-      "src/main/hook-client.js"
+      "src/main/hook-client.js",
+      "src/mcp/**/*"
     ],
     "extraResources": [
       {
@@ -74,5 +75,5 @@
     "electron-updater": "^6.8.11",
     "node-pty": "^1.1.0"
   },
-  "displayVersion": "0.1.7.5"
+  "displayVersion": "0.1.8.0"
 }

@@ -34,6 +34,33 @@ Systèmes déjà fournis (réutilise-les, ne les réécris pas) :
 - `AdminService` / `AdminConsoleController` : console **F2**, commandes `help give item reset data speed tp announce kick`, extensible via `AdminService.register()`.
 - `DataController` : copie client des données (`observe(cb)`).
 
+## Effets (SFX et VFX) — cohérence avant tout
+
+Le jeu a un seul catalogue d'effets : `.blocforge/fx.md` (lisible) et `.blocforge/fx.json`.
+Il contient l'identité du jeu (univers, style sonore, palette des VFX) et, pour chaque moment, le son,
+le VFX, le rôle et le volume. **Lis-le avant de créer ou de choisir un son ou un effet visuel.**
+
+- **Un effet = un `id`**, le même pour le son et pour le VFX. Enregistre-le avec l'outil MCP `fx_register`
+  (jamais seulement un fichier audio posé dans un dossier). `when` décrit le moment exact dans le jeu.
+- **Le son et le VFX se déclenchent ensemble**, au même endroit et avec la même intensité : un impact fort
+  a une grosse explosion et un son grave, une récompense a des étincelles et un son brillant.
+- **Respecte le rôle** (`feedback`, `reward`, `impact`, `danger`, `ui`, `ambient`) : il fixe la plage de volume
+  et la zone de fréquences, pour que les sons ne se masquent pas. Réutilise un son existant plutôt que
+  d'en créer un doublon, et garde la palette de l'identité pour les VFX.
+- **Directives `@`** : pour appliquer un effet dans Studio, écris une ligne dans un script du projet puis
+  exécute-la avec `run_directives` :
+
+```lua
+-- @vfx sparkle at=Workspace.Coin sound=coin_pickup color=#ffcc33 intensity=0.6
+-- @sound coin_pickup at=Workspace.Coin volume=0.45
+-- @plugin "Particle Studio" open
+```
+
+  `@vfx` et `@sound` passent par les presets cohérents du plugin Studio ; `@plugin` ouvre/ferme la fenêtre
+  d'un plugin installé ou remplit ses champs. Une commande personnalisée se déclare dans
+  `.blocforge/plugin-commands.json`.
+- Guide complet : `.claude/skills/fx/SKILL.md`.
+
 ## Règles de code
 
 1. **Le serveur fait autorité** : argent, inventaire, dégâts, récompenses se décident côté serveur. Le client ne fait que demander (RemoteEvent) et afficher. Valide chaque argument reçu d'un client (`typeIs`, bornes, cooldowns).
@@ -44,11 +71,28 @@ Systèmes déjà fournis (réutilise-les, ne les réécris pas) :
 6. Utilise les services via `import { Players } from "@rbxts/services"`.
 7. Pour un package npm `@rbxts/*` supplémentaire, installe-le avec `npm install @rbxts/nom` (et ajoute-le dans la réponse à l'utilisateur).
 
+<!-- BLOXFORGE:MCP -->
 ## Roblox Studio (MCP)
 
-Le serveur MCP `roblox-studio` est configuré dans `.mcp.json`. Il permet de lire/modifier la scène,
-exécuter du Luau dans Studio, lancer/arrêter un playtest, lire la console, faire des captures,
-chercher/insérer des assets et générer des modèles/textures.
+`.mcp.json` déclare un seul serveur MCP Studio : celui de BloxForge.
+
+- **`bloxforge-studio`** : un plugin dans Studio exécute ce que tu demandes, avec accès à tout
+  (scène, scripts, sélection, caméra, historique, console, playtest, fenêtres des plugins installés).
+  Commence par `studio_status`. Outils : `get_tree`, `find_instances`, `inspect_instance`, `set_properties`, `create_instance`,
+  `read_script`, `write_script`, `grep_scripts`, `undo`, `redo`, `start_stop_play`, `get_console_output`,
+  `insert_asset`, `plugin_windows`…
+  Construction en plusieurs morceaux : `batch` (un seul Ctrl+Z). Avant de réécrire un script : `diff_script`.
+  Assets générés par IA, captures d'écran, Creator Store, Open Cloud : `official_call` (voir `official_tools`).
+
+N'appelle jamais `roblox-studio` : il n'est pas déclaré. Il n'apparaît que si l'utilisateur choisit
+« MCP officiel » dans les paramètres de BloxForge.
+
+Le même serveur est écrit dans `.agents/mcp.json` pour Freebuff CLI (il ne lit que ce fichier).
+Les outils personnalisés du projet (`.blocforge/mcp-tools.json`) apparaissent aussi comme outils MCP.
+<!-- /BLOXFORGE:MCP -->
+
+## Construire et tester dans Studio
+
 - **Avant de dire « c'est fait », teste** : lance un playtest, lis la console (erreurs ?), fais une capture si c'est visuel, arrête le playtest. Rapporte honnêtement PASS / FAIL.
   **Sauf si le lancement du jeu est désactivé** : `studio.playtestAllowed` vaut `false` dans `.blocforge/agents.json` (réglage de l'utilisateur dans BloxForge). Dans ce cas, ne lance jamais le jeu : vérifie avec la compilation, le code, la console et des captures en mode édition, puis dis à l'utilisateur ce qu'il doit tester lui-même.
 - Construis la map avec les outils MCP (parts ancrées `Anchored = true`, regroupées dans des `Model`/`Folder` nommés dans `Workspace`).
@@ -58,7 +102,7 @@ chercher/insérer des assets et générer des modèles/textures.
 ## Compétences (skills)
 
 Des guides détaillés sont dans `.claude/skills/` : game-design, monetization, interface, server-data,
-map-building, playtest, assets, release. Lis celui qui correspond avant de commencer une tâche de ce type.
+map-building, playtest, assets, fx, release. Lis celui qui correspond avant de commencer une tâche de ce type.
 
 ## Façon de travailler
 
@@ -91,7 +135,7 @@ L'utilisateur pilote plusieurs agents en parallèle dans BloxForge. Pour qu'il v
 
 ## Travail en parallèle avec d'autres agents
 
-Plusieurs agents (Claude Code, Antigravity, Codex…) peuvent travailler en même temps sur ce jeu, chacun sur sa tâche.
+Plusieurs agents (Claude Code, Freebuff, Antigravity, Codex…) peuvent travailler en même temps sur ce jeu, chacun sur sa tâche.
 BloxForge les coordonne pour qu'ils ne se marchent pas dessus :
 
 - **Fichiers réservés** : un fichier que tu modifies t'est réservé jusqu'à la fin de ta tâche. Si BloxForge refuse
@@ -99,16 +143,18 @@ BloxForge les coordonne pour qu'ils ne se marchent pas dessus :
   le refus (pas d'écriture via une commande shell) : avance sur le reste de ta tâche, puis réessaie à la fin.
   Relis toujours le fichier avant de le modifier, un autre agent a pu le changer.
 - **Ce que font les autres** : BloxForge t'indique au début de chaque message les autres agents actifs, leur tâche et
-  leurs fichiers. Les agents qui ne reçoivent pas ce message (Antigravity, Codex, OpenCode…) doivent lire
+  leurs fichiers. Les agents qui ne reçoivent pas ce message (Freebuff, Antigravity, Codex, OpenCode…) doivent lire
   `.blocforge/agents.json` avant de modifier un fichier et ne pas toucher aux fichiers listés dans `reserved`.
 - **Découpe ton travail** : préfère créer un nouveau fichier (nouveau service ou controller) plutôt que de modifier un
   gros fichier partagé. Garde tes changements dans `config.ts`, `data.ts`, `remotes.ts` et les `main.*.ts` courts et
   rapides : ce sont les fichiers que tout le monde touche.
 - **Roblox Studio** : un seul playtest à la fois. Si Studio est occupé, continue autre chose et réessaie.
 - **Plugins Studio** : n'utilise que ceux listés dans `studio.plugins` de `.blocforge/agents.json` (avec la note de
-  l'utilisateur sur leur usage). Ouvre leur fenêtre via `execute_luau` (widget de `PluginGuiService` dont le `Title`
-  commence par leur nom, `Enabled = true`), lis ce qu'elle affiche, et referme-la ensuite. Tu ne peux pas cliquer dans
-  un plugin : si c'est nécessaire, dis à l'utilisateur exactement sur quoi cliquer, puis vérifie le résultat.
+  l'utilisateur sur leur usage). `list_studio_plugins` et `plugin_windows` montrent leurs fenêtres et leurs contrôles ;
+  `set_plugin_window` les ouvre/ferme et modifie leurs champs (`Text`, `Visible`, `Enabled`…). Tu peux aussi écrire
+  une directive dans un script (`-- @plugin "Nom du plugin" open`, `-- @plugin "Nom" set Rate=64`) puis l'exécuter
+  avec `run_directives`. Tu ne peux pas cliquer dans un plugin : si c'est nécessaire, dis à l'utilisateur exactement
+  sur quoi cliquer, puis vérifie le résultat.
 - **Quand l'utilisateur teste lui-même le jeu** (`studio.userPlaying` vaut `true` dans `.blocforge/agents.json`) : continue
   à coder dans les fichiers, mais n'utilise que les outils Studio qui lisent. Ne modifie pas la scène, n'envoie pas
   d'entrées clavier/souris et ne lance/n'arrête pas le jeu : ce serait sa partie (et perdu à la fin du test).

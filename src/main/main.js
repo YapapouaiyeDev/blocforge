@@ -6,10 +6,15 @@ const { pathToFileURL } = require("url");
 // L'app s'appelait « BlocForge » : on garde son dossier de données (réglages, hooks
 // référencés par les projets existants) malgré le nouveau nom.
 app.setPath("userData", path.join(app.getPath("appData"), "BlocForge"));
-// Windows, en développement : identifiant propre pour que la barre des tâches montre le logo
-// de la fenêtre, et non celui d'Electron ou du raccourci de la version installée.
-// (Version installée : electron-builder règle déjà l'identifiant et l'icône du raccourci.)
-if (process.platform === "win32" && !app.isPackaged) app.setAppUserModelId("dev.blocforge.app.dev");
+// Windows : Electron déduit l'AppUserModelID du nom de fichier de l'exe. En développement
+// c'est electron.exe, donc « electron.app.Electron » : aucun raccourci BloxForge ne correspond
+// et Windows dessine l'icône de l'exe (logo Electron) dans la barre des tâches, alors que la
+// fenêtre a bien le logo BloxForge. On force l'identité de la version installée (l'exe
+// BloxForge.exe produit le même identifiant) pour retrouver le raccourci et son icône.
+// L'icône de relance de la fenêtre est aussi déclarée dans createWindow().
+const pkg = require("../../package.json");
+const APP_ID = `electron.app.${pkg.productName || "BloxForge"}`;
+if (process.platform === "win32") app.setAppUserModelId(APP_ID);
 const settings = require("./settings");
 const projects = require("./projects");
 const doctor = require("./doctor");
@@ -18,6 +23,7 @@ const terminals = require("./terminals");
 const studiolink = require("./studiolink");
 const playwatch = require("./playwatch");
 const hooks = require("./hooks");
+const studioBridge = require("./studio-bridge");
 const versions = require("./versions");
 const gamemap = require("./gamemap");
 const notes = require("./notes");
@@ -25,6 +31,7 @@ const assets = require("./assets");
 const updater = require("./updater");
 const stats = require("./stats");
 const aisync = require("./aisync");
+const fx = require("../mcp/studio/fx");
 const { toDisplay } = require("./version");
 const { run, which } = require("./util");
 
@@ -71,6 +78,11 @@ function createWindow() {
       sandbox: true,
     },
   });
+  if (process.platform === "win32") {
+    // Icône de la barre des tâches (et du raccourci épinglé) : même sans raccourci installé,
+    // Windows utilise cette icône de relance au lieu de celle de l'exe (electron.exe en dev).
+    win.setAppDetails({ appId: APP_ID, appIconPath: path.join(__dirname, "..", "renderer", "icon.ico"), appIconIndex: 0 });
+  }
   win.loadFile(path.join(__dirname, "..", "renderer", "index.html"));
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//.test(url)) shell.openExternal(url);
@@ -154,11 +166,19 @@ function registerIpc() {
   handle("stats:track", (name) => stats.track(String(name || "")));
   handle("settings:get", () => settings.get());
   handle("settings:set", (patch) => {
-    const allowed = ["workspaceDir", "permissionMode", "model", "assetMode", "defaultAgent", "notifications", "fontSize", "onboarded", "allowPlaytest", "autoConnectStudio", "studioPlugins", "usageStats", "autoSyncAiContext"];
+    const allowed = ["workspaceDir", "permissionMode", "model", "assetMode", "defaultAgent", "notifications", "fontSize", "onboarded", "allowPlaytest", "autoConnectStudio", "studioPlugins", "usageStats", "autoSyncAiContext", "studioMcp"];
     const clean = Object.fromEntries(Object.entries(patch || {}).filter(([k]) => allowed.includes(k)));
     const next = settings.set(clean);
     if ("allowPlaytest" in clean || "studioPlugins" in clean) terminals.refreshStates();
     if ("autoSyncAiContext" in clean) refreshAiWatchers();
+    // Changement de serveur MCP Studio : les jeux ouverts réécrivent .mcp.json / CLAmDE.md tout de suite.
+    if ("studioMcp" in clean) {
+      for (const dir of openedProjects) {
+        try {
+          projects.repairConfigs(dir);
+        } catch {}
+      }
+    }
     return next;
   });
   handle("settings:pickWorkspace", async () => {
@@ -287,6 +307,8 @@ function registerIpc() {
     return r.canceled ? 0 : assets.importToProject(dir, r.filePaths);
   });
   handle("assets:toLibrary", (p, rel) => assets.projectToLibrary(projectPath(p), rel));
+  handle("fx:catalog", (p) => fx.read(projectPath(p)));
+  handle("fx:sync", (p) => fx.sync(projectPath(p)));
   handle("library:list", () => assets.listLibrary());
   handle("library:import", async (category) => {
     const r = await dialog.showOpenDialog(win, { properties: ["openFile", "multiSelections"], title: "Importer dans la Bibliothèque" });
@@ -320,6 +342,8 @@ app.whenReady().then(async () => {
   studiolink.watch((st) => send("studio-link", st));
   // Sait quand tu testes toi-même le jeu dans Studio : les agents continuent à coder sans toucher à ta partie.
   playwatch.watch((s) => terminals.setUserPlay(s));
+  // MCP BloxForge Studio : installe le plugin dans Studio (au premier lancement) et démarre le pont local.
+  studioBridge.ensure().catch(() => {});
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });

@@ -10,8 +10,10 @@ function readiness() {
   const d = state.doctor;
   if (!d) return null;
   const t = d.tools;
-  const agent = t.claude.ok || t.codex.ok || t.opencode.ok || t.antigravity.ok;
-  const items = [t.node.ok, t.git.ok, d.studio.installed, !!d.studio.mcp, t.rojo.ok, agent];
+  const agent = t.claude.ok || t.freebuff.ok || t.codex.ok || t.opencode.ok || t.antigravity.ok;
+  // Le MCP officiel n'est indispensable que s'il est choisi dans les paramètres : sinon celui de BloxForge suffit.
+  const officialMcp = state.settings && state.settings.studioMcp === "official";
+  const items = [t.node.ok, t.git.ok, d.studio.installed, officialMcp ? !!d.studio.mcp : true, t.rojo.ok, agent];
   return { ok: items.filter(Boolean).length, total: items.length, agent };
 }
 
@@ -67,7 +69,7 @@ function renderProjects() {
       { class: "grid c4" },
       ...[
         ["plus", "1. Crée un jeu", "Un projet prêt à l'emploi : sauvegardes, achats Robux, console admin F2, interface."],
-        ["grid", "2. Lance des agents", "Claude Code, Antigravity, Codex… autant que tu veux, chacun sur une tâche, dans la même fenêtre."],
+        ["grid", "2. Lance des agents", "Claude Code, Freebuff, Antigravity, Codex… autant que tu veux, chacun sur une tâche, dans la même fenêtre."],
         ["studio", "3. Connecte Studio", "Le code compilé arrive en direct ; les agents pilotent Studio pour construire et tester."],
         ["rocket", "4. Publie", "Versions automatiques, releases, carte du jeu, wiki, miniatures, analytics."],
       ].map(([ic, t, d]) => h("div", { class: "card" }, h("div", { style: { color: "var(--accent2)", marginBottom: "8px" } }, icon(ic, 20)), h("b", {}, t), h("div", { class: "muted", style: { fontSize: "12.5px", marginTop: "4px" } }, d))),
@@ -159,16 +161,20 @@ function renderSetup() {
   const row = (ok, title, desc, actions = [], optional = false) =>
     h("div", { class: "card check-row" }, h("div", { class: `state ${ok ? "ok" : optional ? "opt" : "no"}` }, ok ? "✓" : optional ? "–" : "!"), h("div", {}, h("div", { class: "t" }, title), h("div", { class: "d" }, desc)), h("div", { class: "actions" }, ...(ok ? [] : actions)));
   const ver = (x) => (x.ok ? x.version : "non trouvé");
+  const freebuffText = t.freebuff.ok ? (t.freebuff.version ? `${t.freebuff.version} — gratuit, sans abonnement.` : "Installé — gratuit, sans abonnement.") : "Gratuit, sans abonnement : npm i -g freebuff";
   page.append(
-    h("p", { class: "lead" }, "BloxForge s'appuie sur des outils gratuits et sur tes propres abonnements IA. Installe ce qui manque, puis clique sur « Revérifier »."),
+    h("p", { class: "lead" }, "BloxForge s'appuie sur des outils gratuits et sur tes propres abonnements IA (ou Freebuff, gratuit). Installe ce qui manque, puis clique sur « Revérifier »."),
     h("h3", {}, "Indispensable"),
     row(t.node.ok, "Node.js", ver(t.node), [link("Télécharger", "https://nodejs.org/")]),
     row(t.git.ok, "Git", `${ver(t.git)} — sert aux versions.`, [link("Télécharger", "https://git-scm.com/downloads")]),
     row(d.studio.installed, "Roblox Studio", d.studio.installed ? "Installé" : "Non trouvé", [link("Télécharger", "https://create.roblox.com/")]),
-    row(!!d.studio.mcp, "Roblox Studio MCP", d.studio.mcp ? "Les agents peuvent piloter Studio." : "Fourni avec les versions récentes de Studio : mets Studio à jour.", [link("Documentation", "https://create.roblox.com/docs/studio/mcp")]),
+    state.settings && state.settings.studioMcp === "official"
+      ? row(!!d.studio.mcp, "Roblox Studio MCP", d.studio.mcp ? "Les agents pilotent Studio avec le MCP officiel." : "Fourni avec les versions récentes de Studio : mets Studio à jour.", [link("Documentation", "https://create.roblox.com/docs/studio/mcp")])
+      : row(true, "MCP BloxForge", "Inclus : les agents pilotent Studio par le plugin BloxForge, sans réglage dans Studio."),
     row(t.rojo.ok, "Rojo", ver(t.rojo), rojoActions()),
     h("h3", { style: { marginTop: "20px" } }, "Agents IA (au moins un)"),
-    row(t.claude.ok, "Claude Code", t.claude.ok ? `${t.claude.version} — recommandé.` : "Recommandé : abonnement Claude Pro (dès 20 €/mois) ou Max.", [link("Installer", "https://docs.claude.com/en/docs/claude-code/setup")], !t.claude.ok && (t.codex.ok || t.opencode.ok || t.antigravity.ok)),
+    row(t.claude.ok, "Claude Code", t.claude.ok ? `${t.claude.version} — recommandé.` : "Recommandé : abonnement Claude Pro (dès 20 €/mois) ou Max.", [link("Installer", "https://docs.claude.com/en/docs/claude-code/setup")], !t.claude.ok && (t.freebuff.ok || t.codex.ok || t.opencode.ok || t.antigravity.ok)),
+    row(t.freebuff.ok, "Freebuff CLI", freebuffText, [link("Installer", "https://freebuff.com/cli")], true),
     row(t.codex.ok, "Codex CLI", t.codex.ok ? t.codex.version : "Avec un abonnement ChatGPT : npm i -g @openai/codex", [link("Installer", "https://github.com/openai/codex")], true),
     row(t.antigravity.ok, "Antigravity CLI", t.antigravity.ok ? `${t.antigravity.version} — avec ton compte Google.` : "Avec ton compte Google.", [link("Installer", "https://antigravity.google")], true),
     row(t.opencode.ok, "OpenCode", t.opencode.ok ? t.opencode.version : "N'importe quel fournisseur en API (y compris des modèles locaux).", [link("Installer", "https://opencode.ai/")], true),
@@ -204,9 +210,16 @@ function renderSettings() {
   auto.checked = s.autoConnectStudio !== false;
   const aiAuto = h("input", { type: "checkbox" });
   aiAuto.checked = s.autoSyncAiContext !== false;
+  const mcp = h(
+    "select",
+    { class: "input" },
+    h("option", { value: "bloxforge" }, "BloxForge — plugin maison (recommandé)"),
+    h("option", { value: "official" }, "MCP officiel de Roblox Studio"),
+  );
+  mcp.value = s.studioMcp === "official" ? "official" : "bloxforge";
   const save = async () => {
     const next = await safe(
-      () => bf.settings.set({ permissionMode: perm.value, defaultAgent: agent.value, model: model.value.trim(), fontSize: Number(font.value) || 13, notifications: notif.checked, allowPlaytest: play.checked, autoConnectStudio: auto.checked, usageStats: usage.checked, autoSyncAiContext: aiAuto.checked }),
+      () => bf.settings.set({ permissionMode: perm.value, defaultAgent: agent.value, model: model.value.trim(), fontSize: Number(font.value) || 13, notifications: notif.checked, allowPlaytest: play.checked, autoConnectStudio: auto.checked, usageStats: usage.checked, autoSyncAiContext: aiAuto.checked, studioMcp: mcp.value }),
       "Réglages enregistrés. Ils s'appliquent aux prochains agents lancés.",
     );
     if (next) state.settings = next;
@@ -246,6 +259,13 @@ function renderSettings() {
     h("label", { class: "field" }, h("span", {}, "Autonomie de Claude Code"), perm, h("small", {}, "En autonomie totale, l'agent peut exécuter n'importe quelle commande sur ton ordinateur sans te demander.")),
     h("label", { class: "field" }, h("span", {}, "Modèle Claude"), model, h("small", {}, "Optionnel : alias (sonnet, opus…) ou identifiant complet.")),
     h("label", { class: "field" }, h("span", {}, "Taille du texte des terminaux"), font),
+    h(
+      "div",
+      { class: "field" },
+      h("span", {}, "MCP Studio"),
+      mcp,
+      h("small", {}, "Un seul serveur Studio à la fois : les agents ne peuvent pas se tromper. BloxForge (recommandé) donne accès à tout Studio, y compris aux plugins installés. Le MCP officiel vient avec Studio : mets-le à jour. Le changement réécrit les configs des jeux ouverts."),
+    ),
     h(
       "div",
       { class: "field" },
